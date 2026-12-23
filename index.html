@@ -1,0 +1,2314 @@
+<!DOCTYPE html>
+<html lang="es" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NERV // CLASSIFIED PERSONNEL DATABASE - Neon Genesis Evangelion</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Share Tech Mono, Rajdhani, Orbitron -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Rajdhani:wght@400;500;600;700&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            nerv: {
+              bg: '#0a0a0c',
+              panel: '#121216',
+              card: '#1a1a20',
+              orange: '#ff6a00',
+              red: '#e60012',
+              white: '#f0f0f0',
+              metal: '#7a7a8c',
+              green: '#00ff66',
+              amber: '#ffb000'
+            }
+          },
+          fontFamily: {
+            mono: ['"Share Tech Mono"', 'monospace'],
+            sans: ['"Rajdhani"', 'sans-serif'],
+            display: ['"Orbitron"', 'sans-serif']
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    :root {
+      --nerv-bg: #0a0a0c;
+      --nerv-panel: #121216;
+      --nerv-card: #1a1a20;
+      --nerv-orange: #ff6a00;
+      --nerv-red: #e60012;
+      --nerv-green: #00ff66;
+      --nerv-white: #f0f0f0;
+      --nerv-metal: #7a7a8c;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      background-color: var(--nerv-bg);
+      color: var(--nerv-white);
+      font-family: 'Rajdhani', sans-serif;
+      overflow-x: hidden;
+      background-image:
+        radial-gradient(circle at 50% 0%, rgba(255, 106, 0, 0.08) 0%, transparent 55%),
+        linear-gradient(rgba(255, 106, 0, 0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 106, 0, 0.03) 1px, transparent 1px);
+      background-size: 100% 100%, 40px 40px, 40px 40px;
+    }
+
+    /* Subtle CRT scanlines */
+    .scanlines::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      background: repeating-linear-gradient(
+        0deg,
+        rgba(0, 0, 0, 0.16) 0px,
+        rgba(0, 0, 0, 0.16) 1px,
+        transparent 1px,
+        transparent 3px
+      );
+      pointer-events: none;
+      z-index: 90;
+    }
+
+    /* Angular military clip-paths */
+    .clip-angle {
+      clip-path: polygon(0 0, calc(100% - 14px) 0, 100% 14px, 100% 100%, 14px 100%, 0 calc(100% - 14px));
+    }
+    .clip-angle-sm {
+      clip-path: polygon(0 0, calc(100% - 8px) 0, 100% 8px, 100% 100%, 8px 100%, 0 calc(100% - 8px));
+    }
+    .clip-tag {
+      clip-path: polygon(0 0, calc(100% - 6px) 0, 100% 100%, 0 100%);
+    }
+
+    /* Hazard stripes */
+    .hazard-stripe {
+      background: repeating-linear-gradient(
+        -45deg,
+        #ff6a00,
+        #ff6a00 8px,
+        #121216 8px,
+        #121216 16px
+      );
+    }
+
+    /* Glows & Pulse */
+    .glow-orange {
+      box-shadow: 0 0 18px rgba(255, 106, 0, 0.25);
+    }
+    .glow-red {
+      box-shadow: 0 0 22px rgba(230, 0, 18, 0.35);
+    }
+    .text-glow-orange {
+      text-shadow: 0 0 10px rgba(255, 106, 0, 0.55);
+    }
+    .text-glow-green {
+      text-shadow: 0 0 8px rgba(0, 255, 102, 0.6);
+    }
+
+    @keyframes pulseSlow {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.4; }
+    }
+    .animate-pulse-slow {
+      animation: pulseSlow 2.2s infinite ease-in-out;
+    }
+
+    @keyframes fadeInUp {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .fade-in {
+      animation: fadeInUp 0.28s ease-out forwards;
+    }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar {
+      width: 7px;
+      height: 7px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #0a0a0c;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #3a3a48;
+      border-radius: 2px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #ff6a00;
+    }
+
+    /* Card hover radar border */
+    .nerv-card {
+      transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+    .nerv-card:hover {
+      transform: translateY(-2px);
+      border-color: #ff6a00;
+      box-shadow: 0 0 16px rgba(255, 106, 0, 0.2);
+    }
+  </style>
+</head>
+<body class="scanlines min-h-screen flex flex-col">
+
+  <!-- ==================== SPLASH / BOOT SCREEN ==================== -->
+  <div id="splash-screen" class="fixed inset-0 z-[100] bg-[#070709] flex flex-col items-center justify-center p-6 transition-opacity duration-500">
+    <!-- Top hazard bar -->
+    <div class="absolute top-0 left-0 right-0 h-2 hazard-stripe opacity-80"></div>
+    <div class="absolute bottom-0 left-0 right-0 h-2 hazard-stripe opacity-80"></div>
+
+    <div class="max-w-2xl w-full text-center flex flex-col items-center gap-5 relative z-10">
+      <!-- NERV Inspired SVG Emblem -->
+      <div class="w-36 h-36 sm:w-44 sm:h-44 relative flex items-center justify-center">
+        <svg viewBox="0 0 220 200" class="w-full h-full drop-shadow-[0_0_20px_rgba(230,0,18,0.45)]">
+          <!-- Outer Hexagon Frame -->
+          <polygon points="110,8 202,55 202,145 110,192 18,145 18,55" fill="none" stroke="#ff6a00" stroke-width="1.5" stroke-dasharray="6 4" opacity="0.65"/>
+          <!-- Stylized Fig Leaf (NERV homage) -->
+          <path d="M110,168 C95,140 50,130 35,98 C55,95 66,88 52,66 C76,72 88,65 92,40 C100,56 105,58 110,32 C115,58 120,56 128,40 C132,65 144,72 168,66 C154,88 165,95 185,98 C170,130 125,140 110,168 Z" fill="#e60012" fill-opacity="0.18" stroke="#e60012" stroke-width="3"/>
+          <path d="M110,165 L110,60 M110,125 L75,98 M110,125 L145,98 M110,102 L86,78 M110,102 L134,78" stroke="#ff6a00" stroke-width="1.5" opacity="0.8"/>
+          <!-- Bold NERV Text -->
+          <text x="110" y="132" text-anchor="middle" font-family="Orbitron, sans-serif" font-weight="900" font-size="38" letter-spacing="4" fill="#e60012">NERV</text>
+          <text x="110" y="150" text-anchor="middle" font-family="Share Tech Mono, monospace" font-size="8.5" letter-spacing="1.5" fill="#f0f0f0">GOD'S IN HIS HEAVEN</text>
+        </svg>
+      </div>
+
+      <div>
+        <div class="inline-flex items-center gap-2 px-3 py-1 bg-nerv-red/20 border border-nerv-red/60 text-nerv-red font-mono text-xs tracking-widest mb-3 clip-tag">
+          <span class="w-2 h-2 rounded-full bg-nerv-red animate-pulse"></span>
+          TOP SECRET // LEVEL 5 CLEARANCE
+        </div>
+        <h1 class="font-display text-2xl sm:text-4xl font-black tracking-wider text-white text-glow-orange">
+          CLASSIFIED PERSONNEL DATABASE
+        </h1>
+        <p class="font-mono text-nerv-orange text-sm sm:text-base tracking-[0.25em] mt-2">
+          NEON GENESIS EVANGELION
+        </p>
+      </div>
+
+      <!-- MAGI Boot Sequence Panel -->
+      <div class="w-full max-w-lg bg-nerv-panel/90 border border-nerv-orange/40 p-4 clip-angle-sm text-left font-mono text-xs">
+        <div class="flex justify-between text-nerv-metal border-b border-white/10 pb-2 mb-3">
+          <span>MAGI SYSTEM INITIALIZATION</span>
+          <span id="magi-overall-status" class="text-nerv-amber animate-pulse">CONNECTING...</span>
+        </div>
+        <div class="grid grid-cols-3 gap-2 mb-3">
+          <div id="magi-melchior" class="border border-white/10 p-2 text-center bg-black/40 transition-colors">
+            <div class="text-[10px] text-nerv-metal">MAGI-01</div>
+            <div class="font-bold text-white mt-0.5">MELCHIOR</div>
+            <div class="status text-[10px] text-nerv-amber mt-1">SYNC...</div>
+          </div>
+          <div id="magi-balthasar" class="border border-white/10 p-2 text-center bg-black/40 transition-colors">
+            <div class="text-[10px] text-nerv-metal">MAGI-02</div>
+            <div class="font-bold text-white mt-0.5">BALTHASAR</div>
+            <div class="status text-[10px] text-nerv-amber mt-1">SYNC...</div>
+          </div>
+          <div id="magi-casper" class="border border-white/10 p-2 text-center bg-black/40 transition-colors">
+            <div class="text-[10px] text-nerv-metal">MAGI-03</div>
+            <div class="font-bold text-white mt-0.5">CASPER</div>
+            <div class="status text-[10px] text-nerv-amber mt-1">SYNC...</div>
+          </div>
+        </div>
+        <div class="w-full bg-black h-2 overflow-hidden border border-white/15">
+          <div id="boot-progress" class="h-full bg-gradient-to-r from-nerv-red via-nerv-orange to-nerv-green w-0 transition-all duration-300"></div>
+        </div>
+        <div id="boot-log" class="text-[11px] text-nerv-green/90 mt-2 h-4 truncate">> Inicializando terminal NERV HQ-Tokyo-3...</div>
+      </div>
+
+      <button id="access-btn" onclick="enterDatabase()" class="mt-2 px-10 py-4 bg-nerv-orange hover:bg-nerv-red text-black hover:text-white font-display font-bold text-base sm:text-lg tracking-[0.2em] clip-angle transition-all duration-200 glow-orange cursor-pointer active:scale-95">
+        ACCESS DATABASE
+      </button>
+    </div>
+  </div>
+
+  <!-- ==================== MAIN APP SHELL ==================== -->
+  <div id="app-shell" class="hidden flex-1 flex flex-col min-h-screen">
+    <!-- Top HUD Header -->
+    <header class="sticky top-0 z-40 bg-nerv-bg/95 backdrop-blur border-b border-nerv-orange/40">
+      <div class="max-w-7xl mx-auto px-3 sm:px-6 h-16 flex items-center justify-between gap-4">
+        <!-- Brand -->
+        <button onclick="switchTab('inicio')" class="flex items-center gap-3 group cursor-pointer text-left">
+          <div class="w-9 h-9 border border-nerv-red/80 bg-nerv-red/10 flex items-center justify-center clip-angle-sm group-hover:bg-nerv-red/25 transition">
+            <span class="font-display font-black text-nerv-red text-xs">NERV</span>
+          </div>
+          <div>
+            <div class="font-display font-bold text-sm sm:text-base tracking-wider text-white leading-none">
+              MAGI <span class="text-nerv-orange">ARCHIVE</span>
+            </div>
+            <div class="font-mono text-[10px] text-nerv-metal tracking-widest mt-0.5 hidden sm:block">
+              TOKYO-3 // CLASSIFIED DB
+            </div>
+          </div>
+        </button>
+
+        <!-- HUD Status Indicators -->
+        <div class="hidden md:flex items-center gap-4 font-mono text-[11px]">
+          <div class="flex items-center gap-1.5 text-nerv-green">
+            <span class="w-2 h-2 rounded-full bg-nerv-green animate-pulse-slow"></span>
+            <span>ONLINE</span>
+          </div>
+          <div class="text-nerv-metal">|</div>
+          <div class="text-nerv-orange">
+            <span>RECORDS:</span> <span id="hud-total-records" class="text-white">0</span>
+          </div>
+          <div class="text-nerv-metal">|</div>
+          <div class="text-nerv-red">
+            <span>FAV:</span> <span id="hud-total-favs" class="text-white">0</span>
+          </div>
+        </div>
+
+        <!-- Mobile Menu Button -->
+        <button onclick="toggleMobileNav()" class="lg:hidden px-3 py-2 border border-nerv-orange/50 text-nerv-orange font-mono text-xs clip-angle-sm cursor-pointer">
+          MENÚ
+        </button>
+      </div>
+
+      <!-- Navigation Bar (Desktop) -->
+      <nav class="hidden lg:block bg-nerv-panel/90 border-t border-white/5">
+        <div class="max-w-7xl mx-auto px-6 flex items-center gap-1 overflow-x-auto" id="desktop-nav">
+          <!-- Populated by JS -->
+        </div>
+      </nav>
+
+      <!-- Mobile Navigation Drawer -->
+      <div id="mobile-nav" class="hidden lg:hidden bg-nerv-panel border-t border-nerv-orange/30 px-3 py-2">
+        <div class="grid grid-cols-2 sm:grid-cols-3 gap-2" id="mobile-nav-items">
+          <!-- Populated by JS -->
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Content Container -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 py-6">
+      <!-- Dynamic Views -->
+      <section id="view-inicio" class="tab-view fade-in"></section>
+      <section id="view-directorio" class="tab-view hidden fade-in"></section>
+      <section id="view-categorias" class="tab-view hidden fade-in"></section>
+      <section id="view-relaciones" class="tab-view hidden fade-in"></section>
+      <section id="view-comparador" class="tab-view hidden fade-in"></section>
+      <section id="view-favoritos" class="tab-view hidden fade-in"></section>
+      <section id="view-acerca" class="tab-view hidden fade-in"></section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="border-t border-white/10 bg-nerv-panel/70 mt-8">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 py-4 flex flex-col sm:flex-row items-center justify-between gap-2 font-mono text-[11px] text-nerv-metal">
+        <div>NERV HQ // TERMINAL MAGI-01 — BASE DE DATOS DE PERSONAJES (EVANGELION)</div>
+        <div>STATUS: <span class="text-nerv-green">AUTOCONTENIDA</span> | SIN DEPENDENCIAS DE PAGO</div>
+      </div>
+    </footer>
+  </div>
+
+  <!-- ==================== CHARACTER DOSSIER MODAL ==================== -->
+  <div id="dossier-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-2 sm:p-4 bg-black/80 backdrop-blur-sm">
+    <div class="relative w-full max-w-4xl max-h-[92vh] bg-nerv-panel border-2 border-nerv-orange/70 clip-angle flex flex-col overflow-hidden glow-orange">
+      <!-- Modal Header -->
+      <div class="flex items-center justify-between px-4 sm:px-6 py-3 bg-black/60 border-b border-nerv-orange/40">
+        <div class="flex items-center gap-3 font-mono text-xs">
+          <span id="modal-code" class="px-2 py-0.5 bg-nerv-orange text-black font-bold">NERV-ID</span>
+          <span id="modal-status" class="text-nerv-green">ACTIVE</span>
+          <span class="hidden sm:inline text-nerv-metal">// EXPEDIENTE CLASIFICADO</span>
+        </div>
+        <button onclick="closeDossier()" class="px-3 py-1 border border-nerv-red/70 text-nerv-red hover:bg-nerv-red hover:text-white font-mono text-xs transition cursor-pointer">
+          [ CERRAR X ]
+        </button>
+      </div>
+
+      <!-- Modal Scrollable Body -->
+      <div id="modal-body" class="overflow-y-auto p-4 sm:p-6 space-y-6">
+        <!-- Populated by JS -->
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-5 right-5 z-[110] hidden px-4 py-3 bg-nerv-panel border-l-4 border-nerv-orange text-white font-mono text-xs shadow-xl clip-angle-sm"></div>
+
+  <!-- ==================== APPLICATION SCRIPT ==================== -->
+  <script>
+    // =========================================================================
+    // 1. CANON CHARACTER DATABASE (30 Characters - Faithful to Official Lore)
+    // =========================================================================
+    const CHARACTERS = [
+      // --- PILOTOS DE EVA ---
+      {
+        id: 'shinji-ikari',
+        code: 'NERV-PLT-01',
+        name: 'Shinji Ikari',
+        alias: 'Tercer Niño (Third Children)',
+        category: 'Pilotos de EVA',
+        affiliation: 'NERV',
+        isPilot: true,
+        isAngel: false,
+        species: 'Humano',
+        continuities: ['Serie Original (1995)', 'The End of Evangelion (1997)', 'Rebuild of Evangelion (2007-2021)'],
+        age: '14 años',
+        birthDate: '6 de junio de 2001',
+        sex: 'Masculino',
+        occupation: 'Piloto de Evangelion / Estudiante',
+        evaUnit: 'Evangelion Unidad-01 (EVA-01)',
+        status: 'ACTIVE',
+        palette: { primary: '#5e35b1', secondary: '#00ff66', bg: '#131020' },
+        motif: 'eva01',
+        personality: 'Introvertido, inseguro, empático y temeroso al rechazo. Busca aprobación constante, especialmente de su padre, aunque sufre conflictos emocionales profundos.',
+        bio: 'Hijo de Gendo y Yui Ikari. Tras la desaparición de su madre, fue abandonado por su padre y criado por un tutor. Es convocado a Tokyo-3 en 2015 para pilotar la Unidad-01 contra los Ángeles.',
+        history: 'A lo largo de la serie, Shinji experimenta un rápido crecimiento como piloto pero también una profunda degradación psicológica debido al aislamiento y el peso de salvar a la humanidad.',
+        spoilerHistory: 'En The End of Evangelion, su colapso emocional desencadena el Tercer Impacto; finalmente rechaza la Instrumentalidad y acepta volver a un mundo donde los humanos existen individualmente. En Rebuild (3.0+1.0), madura, confronta a su padre y reescribe el mundo eliminando a los Evangelion.',
+        abilities: 'Alta tasa de sincronización natural con la Unidad-01 (llegando al 400% en casos extremos), notable capacidad intuitiva en combate cuerpo a cuerpo.',
+        firstAppearance: 'Episodio 01: "El ataque del Ángel"',
+        continuityNotes: {
+          nge: 'Protagonista central; alcanza la paz mental en el Episodio 26 tras la sesión de introspección en la Instrumentalidad.',
+          eoe: 'Vive el trauma del ataque a NERV, la muerte de Asuka (Unidad-02) y se convierte en el detonante del Tercer Impacto.',
+          rebuild: 'Activa el Cuarto Impacto/Casi-Tercer Impacto en 2.0, despierta 14 años después en 3.0 y encuentra cierre definitivo en 3.0+1.0.'
+        },
+        relations: [
+          { target: 'gendo-ikari', type: 'Familiar', note: 'Padre distante' },
+          { target: 'yui-ikari', type: 'Familiar', note: 'Madre (alma en EVA-01)' },
+          { target: 'rei-ayanami', type: 'Compañero', note: 'Vínculo protector y misterioso' },
+          { target: 'asuka-langley', type: 'Compañero', note: 'Rivalidad y tensión emocional' },
+          { target: 'kaworu-nagisa', type: 'Aliado', note: 'Conexión afectiva profunda' },
+          { target: 'misato-katsuragi', type: 'Aliado', note: 'Tutora y superior' }
+        ]
+      },
+      {
+        id: 'rei-ayanami',
+        code: 'NERV-PLT-00',
+        name: 'Rei Ayanami',
+        alias: 'Primera Niña (First Children)',
+        category: 'Pilotos de EVA',
+        affiliation: 'NERV',
+        isPilot: true,
+        isAngel: false,
+        species: 'No humano (Híbrido clon)',
+        continuities: ['Serie Original (1995)', 'The End of Evangelion (1997)', 'Rebuild of Evangelion (2007-2021)'],
+        age: '14 años (aparente)',
+        birthDate: 'Desconocido / No confirmado oficialmente',
+        sex: 'Femenino',
+        occupation: 'Piloto de Evangelion / Estudiante',
+        evaUnit: 'Evangelion Unidad-00 (EVA-00)',
+        status: 'CLASSIFIED',
+        palette: { primary: '#4fc3f7', secondary: '#e60012', bg: '#0c1824' },
+        motif: 'eva00',
+        personality: 'Serena, silenciosa, reservada y obediente en apariencia. Desarrolla gradualmente emociones humanas gracias a su cercanía con Shinji.',
+        bio: 'Enigmática piloto asignada a la Unidad-00. Vive en un apartamento vacío y mantiene una relación especialmente fiel hacia el comandante Gendo Ikari.',
+        history: 'Su pasado está completamente borrado de los registros públicos. Lucha con valentía contra los Ángeles, incluso sacrificándose en la batalla contra Armisael.',
+        spoilerHistory: 'Rei es un clon creado a partir del ADN de Yui Ikari que alberga el alma del Segundo Ángel, Lilith. Existen múltiples cuerpos de reemplazo (Rei I, II y III). En The End of Evangelion se fusiona con Lilith y cede el control de la Instrumentalidad a Shinji.',
+        abilities: 'Estabilidad mental en sincronización, compatibilidad con la Unidad-00 y capacidad de generar un Campo A.T. masivo al despertar su verdadera naturaleza.',
+        firstAppearance: 'Episodio 01: "El ataque del Ángel"',
+        continuityNotes: {
+          nge: 'Se sacrifica como Rei II en el Ep. 23; Rei III cuestiona las órdenes de Gendo en el Ep. 25.',
+          eoe: 'Rechaza la orden de Gendo, devuelve su alma a Lilith y guía la decisión final de Shinji.',
+          rebuild: 'En 2.0 es absorbida por Zeruel y rescatada de la EVA-01; en 3.0+1.0 una clon (Rei Q) aprende a vivir como humana antes de disolverse.'
+        },
+        relations: [
+          { target: 'shinji-ikari', type: 'Compañero', note: 'Despierta su humanidad' },
+          { target: 'gendo-ikari', type: 'Aliado', note: 'Creador y superior' },
+          { target: 'lilith', type: 'Piloto/Unidad', note: 'Alma de origen' },
+          { target: 'yui-ikari', type: 'Familiar', note: 'Base genética' }
+        ]
+      },
+      {
+        id: 'asuka-langley',
+        code: 'NERV-PLT-02',
+        name: 'Asuka Langley Soryu',
+        alias: 'Segunda Niña / Shikinami (Rebuild)',
+        category: 'Pilotos de EVA',
+        affiliation: 'NERV',
+        isPilot: true,
+        isAngel: false,
+        species: 'Humano',
+        continuities: ['Serie Original (1995)', 'The End of Evangelion (1997)', 'Rebuild of Evangelion (2007-2021)'],
+        age: '14 años',
+        birthDate: '4 de diciembre de 2001',
+        sex: 'Femenino',
+        occupation: 'Piloto de Evangelion / Estudiante',
+        evaUnit: 'Evangelion Unidad-02 (EVA-02)',
+        status: 'ACTIVE',
+        palette: { primary: '#e60012', secondary: '#ff6a00', bg: '#210c0f' },
+        motif: 'eva02',
+        personality: 'Orgullosa, competitiva, temperamental y brillante. Oculta un profundo miedo al abandono y a ser considerada inútil detrás de una fachada de superioridad.',
+        bio: 'De ascendencia alemana y japonesa, es una prodigio universitaria que pilota la Unidad-02 con extrema agresividad y técnica.',
+        history: 'Su sincronización cae en picado tras sufrir sucesivas derrotas y un trauma psicológico severo provocado por el Ángel Arael.',
+        spoilerHistory: 'Su madre, Kyoko Zeppelin Soryu, enloqueció tras un experimento de contacto con la Unidad-02 y se suicidó. En The End of Evangelion descubre que el alma de su madre siempre estuvo en el EVA-02, recupera su poder y pelea sola contra las Unidades de Producción en Masa.',
+        abilities: 'Excelente combate acrobático y táctico, dominio de armas cuerpo a cuerpo y una sincronización excepcional cuando supera su bloqueo emocional.',
+        firstAppearance: 'Episodio 08: "Asuka llega a Japón"',
+        continuityNotes: {
+          nge: 'Sufre un colapso mental hacia el final tras el ataque mental de Arael.',
+          eoe: 'Protagoniza la icónica batalla contra las 9 Unidades de Producción en Masa y es la primera en reaparecer junto a Shinji al final.',
+          rebuild: 'Reimaginada como Asuka Shikinami Langley; lidera operaciones de WILLE en 3.0 y se revela en 3.0+1.0 que forma parte de una serie de clones.'
+        },
+        relations: [
+          { target: 'shinji-ikari', type: 'Compañero', note: 'Rivalidad intensa' },
+          { target: 'kyoko-soryu', type: 'Familiar', note: 'Madre (alma en EVA-02)' },
+          { target: 'ryoji-kaji', type: 'Aliado', note: 'Enamoramiento no correspondido' },
+          { target: 'hikari-horaki', type: 'Aliado', note: 'Única amiga cercana' }
+        ]
+      },
+      {
+        id: 'kaworu-nagisa',
+        code: 'NERV-PLT-05',
+        name: 'Kaworu Nagisa',
+        alias: 'Quinto Niño / Tabris (17° Ángel)',
+        category: 'Pilotos de EVA',
+        affiliation: 'SEELE',
+        isPilot: true,
+        isAngel: true,
+        species: 'No humano (Ángel)',
+        continuities: ['Serie Original (1995)', 'The End of Evangelion (1997)', 'Rebuild of Evangelion (2007-2021)'],
+        age: '15 años (aparente)',
+        birthDate: '13 de septiembre de 2000 (Segundo Impacto)',
+        sex: 'Masculino',
+        occupation: 'Piloto sustituto / Enviado de SEELE',
+        evaUnit: 'Unidad-02 / Mark.06 / Unidad-13',
+        status: 'TERMINATED',
+        palette: { primary: '#d0d7de', secondary: '#ff6a00', bg: '#181822' },
+        motif: 'angel',
+        personality: 'Tranquilo, filosófico, amable y sereno. Muestra un interés sincero y compasivo por los humanos, especialmente por Shinji.',
+        bio: 'Enviado por SEELE como reemplazo de Asuka para la Unidad-02. Se gana de inmediato la confianza y el afecto de Shinji gracias a su empatía.',
+        history: 'Logra sincronizar con la Unidad-02 a distancia sin siquiera estar dentro de ella y desciende hacia Terminal Dogma.',
+        spoilerHistory: 'Es Tabris, el 17° Ángel, con el alma de Adam en un cuerpo humano. Al descubrir que el ser crucificado en Terminal Dogma es Lilith y no Adam, elige morir a manos de Shinji para permitir que la humanidad siga viviendo.',
+        abilities: 'Levitación, control total de Unidades EVA basadas en Adam y uno de los Campos A.T. más poderosos registrados.',
+        firstAppearance: 'Episodio 24: "El último enviado"',
+        continuityNotes: {
+          nge: 'Aparece únicamente en el Episodio 24, marcando profundamente a Shinji.',
+          eoe: 'Su imagen aparece durante el Tercer Impacto para reconfortar a Shinji.',
+          rebuild: 'Rol muy ampliado desde el final de 1.0 y 2.0 hasta convertirse en coprotagonista junto a Shinji en 3.0 y 3.0+1.0.'
+        },
+        relations: [
+          { target: 'shinji-ikari', type: 'Aliado', note: 'Devoción y afecto' },
+          { target: 'keel-lorenz', type: 'Aliado', note: 'Enviado por SEELE' },
+          { target: 'adam', type: 'Piloto/Unidad', note: 'Alma de origen' }
+        ]
+      },
+      {
+        id: 'toji-suzuhara',
+        code: 'NERV-PLT-04',
+        name: 'Toji Suzuhara',
+        alias: 'Cuarto Niño (Fourth Children)',
+        category: 'Pilotos de EVA',
+        affiliation: 'NERV',
+        isPilot: true,
+        isAngel: false,
+        species: 'Humano',
+        continuities: ['Serie Original (1995)', 'Rebuild of Evangelion (2007-2021)'],
+        age: '14 años',
+        birthDate: '26 de diciembre de 2001',
+        sex: 'Masculino',
+        occupation: 'Estudiante / Piloto de EVA-03',
+        evaUnit: 'Evangelion Unidad-03 (EVA-03)',
+        status: 'INACTIVE',
+        palette: { primary: '#546e7a', secondary: '#ff6a00', bg: '#15191d' },
+        motif: 'eva03',
+        personality: 'Rudo en apariencia, leal, protector con su hermana menor y honesto.',
+        bio: 'Compañero de clase de Shinji. Al principio lo culpa por la lesión de su hermana Sakura durante el ataque de Sachiel, pero pronto se convierten en grandes amigos.',
+        history: 'Acepta pilotar la Unidad-03 a cambio de que su hermana reciba el mejor tratamiento médico en el hospital de NERV.',
+        spoilerHistory: 'Durante la prueba de activación, la Unidad-03 es poseída por el Ángel Bardiel. El sistema Dummy Plug toma control de la Unidad-01 y destruye el EVA-03, dejando a Toji gravemente herido (pierde su pierna izquierda). En Rebuild es Asuka quien pilota el EVA-03.',
+        abilities: 'Buena condición física y resistencia emocional.',
+        firstAppearance: 'Episodio 03: "El teléfono que nunca suena"',
+        continuityNotes: {
+          nge: 'Seleccionado como Cuarto Niño; sobrevive gravemente herido al incidente de Bardiel.',
+          eoe: 'No aparece directamente en la acción principal.',
+          rebuild: 'No es elegido piloto; en 3.0+1.0 sobrevive al Tercer Impacto, es médico y está casado con Hikari.'
+        },
+        relations: [
+          { target: 'shinji-ikari', type: 'Compañero', note: 'Mejor amigo' },
+          { target: 'kensuke-aida', type: 'Compañero', note: 'Amigo inseparable' },
+          { target: 'hikari-horaki', type: 'Aliado', note: 'Interés amoroso' },
+          { target: 'sakura-suzuhara', type: 'Familiar', note: 'Hermana menor' }
+        ]
+      },
+      {
+        id: 'mari-makinami',
+        code: 'WILLE-PLT-08',
+        name: 'Mari Makinami Illustrious',
+        alias: 'Piloto de la Unidad-08',
+        category: 'Rebuild of Evangelion',
+        affiliation: 'WILLE',
+        isPilot: true,
+        isAngel: false,
+        species: 'Humano',
+        continuities: ['Rebuild of Evangelion (2007-2021)'],
+        age: 'Desconocido / No confirmado oficialmente',
+        birthDate: 'Desconocido / No confirmado oficialmente',
+        sex: 'Femenino',
+        occupation: 'Piloto de Evangelion',
+        evaUnit: 'EVA-05 / EVA-02 (temporal) / EVA-08',
+        status: 'ACTIVE',
+        palette: { primary: '#ec407a', secondary: '#ffb000', bg: '#21101a' },
+        motif: 'eva08',
+        personality: 'Alegre, temeraria, optimista y enigmática. Disfruta pilotar los Evangelion y rara vez pierde la calma en combate.',
+        bio: 'Personaje introducido exclusivamente en la tetralogía Rebuild of Evangelion. Destaca por su gran conocimiento oculto sobre los EVA y los planes de NERV.',
+        history: 'Pilota inicialmente la Unidad Provisional-05, luego activa el modo Bestia en la Unidad-02 contra Zeruel y se convierte en la piloto principal de la Unidad-08 junto a WILLE.',
+        spoilerHistory: 'Se insinúa en 3.0+1.0 que conoció a Gendo y Yui en su juventud y que conoce los secretos detrás de la maldición del EVA. Al final de 3.0+1.0, guía a Shinji fuera del anti-universo.',
+        abilities: 'Gran adaptabilidad con distintas Unidades EVA y maestría en armamento pesado y combate aéreo.',
+        firstAppearance: 'Evangelion: 2.0 You Can (Not) Advance (2009)',
+        continuityNotes: {
+          nge: 'No existe en la serie original de 1995.',
+          eoe: 'No existe en The End of Evangelion.',
+          rebuild: 'Pieza clave en 2.0, 3.0 y 3.0+1.0.'
+        },
+        relations: [
+          { target: 'asuka-langley', type: 'Compañero', note: 'Compañera en WILLE' },
+          { target: 'shinji-ikari', type: 'Aliado', note: 'Apoyo en el clímax de 3.0+1.0' }
+        ]
+      },
+
+      // --- PERSONAL DE NERV ---
+      {
+        id: 'misato-katsuragi',
+        code: 'NERV-CMD-01',
+        name: 'Misato Katsuragi',
+        alias: 'Directora de Operaciones',
+        category: 'Personal de NERV',
+        affiliation: 'NERV',
+        isPilot: false,
+        isAngel: false,
+        species: 'Humano',
+        continuities: ['Serie Original (1995)', 'The End of Evangelion (1997)', 'Rebuild of Evangelion (2007-2021)'],
+        age: '29 años',
+        birthDate: '8 de diciembre de 1986',
+        sex: 'Femenino',
+        occupation: 'Capitana / Mayor de Operaciones Tácticas',
+        evaUnit: 'Ninguna',
+        status: 'ACTIVE',
+        palette: { primary: '#e60012', secondary: '#7b1fa2', bg: '#1a101d' },
+        motif: 'nerv',
+        personality: 'Carismática, decidida y brillante estratega en combate; desordenada y relajada en su vida privada.',
+        bio: 'Superviviente del Segundo Impacto en la Antártida, donde su padre murió salvándola. Dirige las operaciones tácticas de las Unidades EVA y acoge en su casa a Shinji y Asuka.',
+        history: 'A medida que avanza la serie, sospecha de los verdaderos planes de NERV y SEELE, investigando los secretos junto a Ryoji Kaji.',
+        spoilerHistory: 'En The End of Evangelion, muere protegiendo a Shinji de las fuerzas de JSSDF tras darle su colgante de cruz y animarlo a seguir luchando. En Rebuild lidera la organización rebelde WILLE.',
+        abilities: 'Liderazgo táctico excepcional, capacidad para improvisar planes de alto riesgo contra los Ángeles.',
+        firstAppearance: 'Episodio 01: "El ataque del Ángel"',
+        continuityNotes: {
+          nge: 'Comandante de operaciones de NERV.',
+          eoe: 'Descubre el verdadero origen de la humanidad y se sacrifica por Shinji.',
+          rebuild: 'Fundadora y capitana del AAA Wunder bajo la bandera de WILLE.'
+        },
+        relations: [
+          { target: 'shinji-ikari', type: 'Aliado', note: 'Tutora y figura materna' },
+          { target: 'ryoji-kaji', type: 'Aliado', note: 'Expareja y gran amor' },
+          { target: 'ritsuko-akagi', type: 'Compañero', note: 'Amiga desde la universidad' },
+          { target: 'pen-pen', type: 'Aliado', note: 'Mascota' }
+        ]
+      },
+      {
+        id: 'ritsuko-akagi',
+        code: 'NERV-SCI-01',
+        name: 'Ritsuko Akagi',
+        alias: 'Jefa de Ciencia y Desarrollo',
+        category: 'Personal de NERV',
+        affiliation: 'NERV',
+        isPilot: false,
+        isAngel: false,
+        species: 'Humano',
+        continuities: ['Serie Original (1995)', 'The End of Evangelion (1997)', 'Rebuild of Evangelion (2007-2021)'],
+        age: '30 años',
+        birthDate: '21 de noviembre de 1985',
+        sex: 'Femenino',
+        occupation: 'Científica Principal del Proyecto E',
+        evaUnit: 'Ninguna',
+        status: 'ACTIVE',
+        palette: { primary: '#ffb000', secondary: '#00ff66', bg: '#181812' },
+        motif: 'magi',
+        personality: 'Racional, calculadora y extremadamente inteligente, aunque emocionalmente herida por su relación con Gendo.',
+        bio: 'Hija de Naoko Akagi, creadora de las supercomputadoras MAGI. Dirige el mantenimiento y desarrollo de las Unidades Evangelion.',
+        history: 'Mantiene una relación secreta con Gendo Ikari, pero al sentirse traicionada destruye los cuerpos de reemplazo de Rei.',
+        spoilerHistory: 'En The End of Evangelion, intenta autodestruir el cuartel de NERV con MAGI para detener a Gendo, pero el sistema CASPER (que contiene la personalidad de su madre como mujer) se lo impide, y Gendo le dispara mortalmente.',
+        abilities: 'Genio en informática, biotecnología y programación del sistema MAGI.',
+        firstAppearance: 'Episodio 01: "El ataque del Ángel"',
+        continuityNotes: {
+          nge: 'Piedra angular científica de NERV.',
+          eoe: 'Asesinada por Gendo Ikari en Terminal Dogma.',
+          rebuild: 'Actúa como segundo al mando de Misato en WILLE.'
+        },
+        relations: [
+          { target: 'naoko-akagi', type: 'Familiar', note: 'Madre' },
+          { target: 'misato-katsuragi', type: 'Compañero', note: 'Amiga cercana' },
+          { target: 'gendo-ikari', type: 'Enemigo', note: 'Amor y traición' },
+          { target: 'maya-ibuki', type: 'Compañero', note: 'Mentora' }
+        ]
+      },
+      {
+        id: 'gendo-ikari',
+        code: 'NERV-CMD-00',
+        name: 'Gendo Ikari',
+        alias: 'Comandante Supremo de NERV',
+        category: 'Personal de NERV',
+        affiliation: 'NERV',
+        isPilot: false,
+        isAngel: false,
+        species: 'Humano',
+        continuities: ['Serie Original (1995)', 'The End of Evangelion (1997)', 'Rebuild of Evangelion (2007-2021)'],
+        age: '48 años',
+        birthDate: '29 de abril de 1967',
+        sex: 'Masculino',
+        occupation: 'Comandante de NERV',
+        evaUnit: 'Ninguna',
+        status: 'CLASSIFIED',
+        palette: { primary: '#ff6a00', secondary: '#e60012', bg: '#15100c' },
+        motif: 'nerv',
+        personality: 'Frío, implacable, manipulador y silencioso. Todo en su vida gira en torno a un solo objetivo: volver a ver a Yui.',
+        bio: 'Esposo de Yui Ikari y padre de Shinji. Dirige NERV bajo las órdenes de SEELE, aunque en secreto planea traicionarlos.',
+        history: 'Orquesta el Proyecto de Instrumentalidad Humana para reencontrarse con el alma de su difunta esposa.',
+        spoilerHistory: 'En The End of Evangelion, es rechazado por Rei/Lilith y muere devorado por la Unidad-01 al confesar que solo temía lastimar a Shinji. En Rebuild logra reconciliarse verbalmente con Shinji al final de 3.0+1.0.',
+        abilities: 'Estratega maestro y manipulador político de alto nivel.',
+        firstAppearance: 'Episodio 01: "El ataque del Ángel"',
+        continuityNotes: {
+          nge: 'Autoridad absoluta en el cuartel general de NERV.',
+          eoe: 'Su plan fracasa al ser rechazado por Rei.',
+          rebuild: 'Se convierte en un ser sobrehumano con la Llave de Nabucodonosor.'
+        },
+        relations: [
+          { target: 'shinji-ikari', type: 'Familiar', note: 'Hijo' },
+          { target: 'yui-ikari', type: 'Familiar', note: 'Esposa (obsesión)' },
+          { target: 'kozo-fuyutsuki', type: 'Aliado', note: 'Mano derecha' },
+          { target: 'keel-lorenz', type: 'Enemigo', note: 'Rivalidad oculta' }
+        ]
+      },
+      {
+        id: 'kozo-fuyutsuki',
+        code: 'NERV-CMD-02',
+        name: 'Kōzō Fuyutsuki',
+        alias: 'Subcomandante de NERV',
+        category: 'Personal de NERV',
+        affiliation: 'NERV',
+        isPilot: false,
+        isAngel: false,
+        species: 'Humano',
+        continuities: ['Serie Original (1995)', 'The End of Evangelion (1997)', 'Rebuild of Evangelion (2007-2021)'],
+        age: '59 años',
+        birthDate: '9 de abril de 1956',
+        sex: 'Masculino',
+        occupation: 'Subcomandante de NERV / Ex-profesor',
+        evaUnit: 'Ninguna',
+        status: 'ACTIVE',
+        palette: { primary: '#90a4ae', secondary: '#ff6a00', bg: '#131618' },
+        motif: 'nerv',
+        personality: 'Sabio, calmado, escéptico y leal. Sirve como contrapeso racional a la frialdad de Gendo.',
+        bio: 'Antiguo profesor de metafísica biológica de Yui Ikari. Tras descubrir los secretos del Segundo Impacto, Gendo lo recluta en Gehrig/NERV.',
+        history: 'Acompaña a Gendo en cada decisión crítica y juega shogi con él mientras planean el futuro de la humanidad.',
+        spoilerHistory: 'Durante el Tercer Impacto en The End of Evangelion, ve una visión de Yui justo antes de convertirse en LCL.',
+        abilities: 'Amplios conocimientos científicos, históricos y tácticos.',
+        firstAppearance: 'Episodio 01: "El ataque del Ángel"',
+        continuityNotes: {
+          nge: 'Fiel segundo al mando de Gendo.',
+          eoe: 'Asiste hasta el final en el puente de mando.',
+          rebuild: 'Permanece junto a Gendo en el nuevo NERV.'
+        },
+        relations: [
+          { target: 'gendo-ikari', type: 'Aliado', note: 'Confidente y socio' },
+          { target: 'yui-ikari', type: 'Aliado', note: 'Antigua alumna apreciada' }
+        ]
+      },
+      {
+        id: 'maya-ibuki',
+        code: 'NERV-OP-01',
+        name: 'Maya Ibuki',
+        alias: 'Primera Teniente',
+        category: 'Personal de NERV',
+        affiliation: 'NERV',
+        isPilot: false,
+        isAngel: false,
+        species: 'Humano',
+        continuities: ['Serie Original (1995)', 'The End of Evangelion (1997)', 'Rebuild of Evangelion (2007-2021)'],
+        age: '24 años',
+        birthDate: '11 de julio de 1991',
+        sex: 'Femenino',
+        occupation: 'Operadora de sincronización',
+        evaUnit: 'Ninguna',
+        status: 'ACTIVE',
+        palette: { primary: '#00ff66', secondary: '#ff6a00', bg: '#0c1a12' },
+        motif: 'magi',
+        personality: 'Amable, sensible, ética y sumamente profesional. Admira profundamente a Ritsuko Akagi.',
+        bio: 'Encargada de monitorear las tasas de sincronización de los pilotos en el centro de comando de NERV.',
+        history: 'Muestra gran rechazo hacia la violencia extrema y los sistemas Dummy Plug.',
+        spoilerHistory: 'En The End of Evangelion defiende el puente de mando hasta que se disuelve en LCL tras ver una ilusión de Ritsuko.',
+        abilities: 'Especialista en control de datos biométricos y sistemas EVA.',
+        firstAppearance: 'Episodio 01: "El ataque del Ángel"',
+        continuityNotes: {
+          nge: 'Operadora clave en el puente.',
+          eoe: 'Mantiene el enlace durante la batalla final.',
+          rebuild: 'Jefa de ingeniería del AAA Wunder en WILLE.'
+        },
+        relations: [
+          { target: 'ritsuko-akagi', type: 'Aliado', note: 'Mentora y admiración' },
+          { target: 'makoto-hyuga', type: 'Compañero', note: 'Compañero de puente' },
+          { target: 'shigeru-aoba', type: 'Compañero', note: 'Compañero de puente' }
+        ]
+      },
+      {
+        id: 'makoto-hyuga',
+        code: 'NERV-OP-02',
+        name: 'Makoto Hyuga',
+        alias: 'Primer Teniente',
+        category: 'Personal de NERV',
+        affiliation: 'NERV',
+        isPilot: false,
+        isAngel: false,
+        species: 'Humano',
+        continuities: ['Serie Original (1995)', 'The End of Evangelion (1997)', 'Rebuild of Evangelion (2007-2021)'],
+        age: '26 años',
+        birthDate: '13 de febrero de 1989',
+        sex: 'Masculino',
+        occupation: 'Operador táctico y de radar',
+        evaUnit: 'Ninguna',
+        status: 'ACTIVE',
+        palette: { primary: '#ff6a00', secondary: '#7a7a8c', bg: '#161412' },
+        motif: 'magi',
+        personality: 'Responsable, servicial y dedicado. Siente un afecto secreto por Misato.',
+        bio: 'Operador principal en el centro de mando de NERV encargado de analizar trayectorias de Ángeles y defensas de Tokyo-3.',
+        history: 'Ayuda en secreto a Misato a recopilar información sobre las irregularidades del Instituto Marduk.',
+        spoilerHistory: 'En The End of Evangelion es testigo del asalto al cuartel y muere durante la Instrumentalidad.',
+        abilities: 'Manejo experto de sistemas de defensa y radar táctico.',
+        firstAppearance: 'Episodio 01: "El ataque del Ángel"',
+        continuityNotes: {
+          nge: 'Miembro constante del puente de mando.',
+          eoe: 'Leal a Misato hasta el final.',
+          rebuild: 'Oficial en el AAA Wunder de WILLE.'
+        },
+        relations: [
+          { target: 'misato-katsuragi', type: 'Aliado', note: 'Superior y admiración' },
+          { target: 'maya-ibuki', type: 'Compañero', note: 'Compañera de puente' }
+        ]
+      },
+      {
+        id: 'shigeru-aoba',
+        code: 'NERV-OP-03',
+        name: 'Shigeru Aoba',
+        alias: 'Primer Teniente',
+        category: 'Personal de NERV',
+        affiliation: 'NERV',
+        isPilot: false,
+        isAngel: false,
+        species: 'Humano',
+        continuities: ['Serie Original (1995)', 'The End of Evangelion (1997)', 'Rebuild of Evangelion (2007-2021)'],
+        age: '26 años',
+        birthDate: '5 de mayo de 1989',
+        sex: 'Masculino',
+        occupation: 'Operador de comunicaciones y análisis',
+        evaUnit: 'Ninguna',
+        status: 'ACTIVE',
+        palette: { primary: '#7a7a8c', secondary: '#00ff66', bg: '#121216' },
+        motif: 'magi',
+        personality: 'Cínico, reservado y apasionado por tocar la guitarra.',
+        bio: 'Controla las comunicaciones internas, sistemas de red y análisis de ondas de patrón azul en el puente de NERV.',
+        history: 'Sostiene la operatividad del centro de mando durante los ataques más críticos.',
+        spoilerHistory: 'Es uno de los pocos personajes que no siente apego hacia nadie durante la Instrumentalidad; es rodeado por múltiples Reis antes de disolverse en LCL.',
+        abilities: 'Experto en telecomunicaciones y encriptación de datos.',
+        firstAppearance: 'Episodio 01: "El ataque del Ángel"',
+        continuityNotes: {
+          nge: 'Operador de comunicaciones.',
+          eoe: 'Defiende el puente durante la invasión de JSSDF.',
+          rebuild: 'Oficial técnico en WILLE.'
+        },
+        relations: [
+          { target: 'maya-ibuki', type: 'Compañero', note: 'Compañera de puente' },
+          { target: 'makoto-hyuga', type: 'Compañero', note: 'Compañero de puente' }
+        ]
+      },
+      {
+        id: 'ryoji-kaji',
+        code: 'NERV-INT-07',
+        name: 'Ryoji Kaji',
+        alias: 'Agente Triple',
+        category: 'Personal de NERV',
+        affiliation: 'NERV',
+        isPilot: false,
+        isAngel: false,
+        species: 'Humano',
+        continuities: ['Serie Original (1995)', 'Rebuild of Evangelion (2007-2021)'],
+        age: '30 años',
+        birthDate: '17 de junio de 1985',
+        sex: 'Masculino',
+        occupation: 'Inspector Especial / Espía',
+        evaUnit: 'Ninguna',
+        status: 'TERMINATED',
+        palette: { primary: '#8d6e63', secondary: '#ffb000', bg: '#1a1512' },
+        motif: 'nerv',
+        personality: 'Encantador, perspicaz, bromista y valiente. Busca la verdad incluso a costa de su vida.',
+        bio: 'Antiguo compañero de universidad y expareja de Misato. Trabaja simultáneamente para NERV, SEELE y el gobierno japonés para descubrir los secretos del Segundo Impacto.',
+        history: 'Entrega a Gendo el embrión de Adam y más tarde proporciona información vital a Misato sobre la conspiración de NERV.',
+        spoilerHistory: 'Es asesinado en el Episodio 21 por un agente no identificado (confirmado oficialmente por Gainax que no fue Misato ni Ritsuko) tras rescatar a Fuyutsuki. En Rebuild se sacrifica para detener el Tercer Impacto.',
+        abilities: 'Espionaje, infiltración y obtención de información clasificada.',
+        firstAppearance: 'Episodio 08: "Asuka llega a Japón"',
+        continuityNotes: {
+          nge: 'Pieza clave en la revelación de la conspiración.',
+          eoe: 'No aparece (fallecido previamente).',
+          rebuild: 'Inspiración de WILLE y mentor idealista de Kaworu y Misato.'
+        },
+        relations: [
+          { target: 'misato-katsuragi', type: 'Aliado', note: 'Gran amor y aliada' },
+          { target: 'gendo-ikari', type: 'Enemigo', note: 'Investiga sus planes' },
+          { target: 'asuka-langley', type: 'Aliado', note: 'Protector ocasional' }
+        ]
+      },
+
+      // --- SEELE ---
+      {
+        id: 'keel-lorenz',
+        code: 'SEELE-01',
+        name: 'Keel Lorenz',
+        alias: 'Presidente de SEELE',
+        category: 'Miembros de SEELE',
+        affiliation: 'SEELE',
+        isPilot: false,
+        isAngel: false,
+        species: 'Humano (Cyborg parcial)',
+        continuities: ['Serie Original (1995)', 'The End of Evangelion (1997)', 'Rebuild of Evangelion (2007-2021)'],
+        age: 'Desconocido / No confirmado oficialmente',
+        birthDate: 'Desconocido / No confirmado oficialmente',
+        sex: 'Masculino',
+        occupation: 'Líder del Comité de Instrumentalidad Humana',
+        evaUnit: 'Ninguna',
+        status: 'CLASSIFIED',
+        palette: { primary: '#e60012', secondary: '#ffffff', bg: '#16090a' },
+        motif: 'seele',
+        personality: 'Fanático, enigmático, autoritario y convencido de que la humanidad debe evolucionar mediante los Manuscritos del Mar Muerto.',
+        bio: 'Cabeza de la organización secreta SEELE, que financia y supervisa a NERV con el objetivo de ejecutar su propia versión del Proyecto de Instrumentalidad.',
+        history: 'Manipula gobiernos y fuerzas militares para asegurarse de que el destino de la humanidad siga el escenario escrito en los Manuscritos.',
+        spoilerHistory: 'En The End of Evangelion se revela que gran parte de su cuerpo está reemplazado por cibernética; acepta felizmente su disolución durante el Tercer Impacto. En Rebuild los miembros de SEELE son monolitos antiguos.',
+        abilities: 'Influencia política y económica global.',
+        firstAppearance: 'Episodio 02: "El techo desconocido"',
+        continuityNotes: {
+          nge: 'Líder del Comité.',
+          eoe: 'Ordena el asalto a NERV y el despliegue de las Unidades en Masa.',
+          rebuild: 'Desconectado por Gendo y Fuyutsuki en 3.0.'
+        },
+        relations: [
+          { target: 'gendo-ikari', type: 'Enemigo', note: 'Subordinado traidor' },
+          { target: 'kaworu-nagisa', type: 'Aliado', note: 'Enviado de SEELE' }
+        ]
+      },
+
+      // --- FAMILIARES Y SECUNDARIOS ---
+      {
+        id: 'yui-ikari',
+        code: 'GEH-SCI-01',
+        name: 'Yui Ikari',
+        alias: 'Madre de Shinji',
+        category: 'Familiares y relacionados',
+        affiliation: 'NERV',
+        isPilot: false,
+        isAngel: false,
+        species: 'Humano',
+        continuities: ['Serie Original (1995)', 'The End of Evangelion (1997)', 'Rebuild of Evangelion (2007-2021)'],
+        age: '27 años (al momento de desaparecer)',
+        birthDate: 'Desconocido / No confirmado oficialmente',
+        sex: 'Femenino',
+        occupation: 'Bioingeniera del Proyecto E',
+        evaUnit: 'Evangelion Unidad-01 (Alma)',
+        status: 'CLASSIFIED',
+        palette: { primary: '#9575cd', secondary: '#00ff66', bg: '#151020' },
+        motif: 'eva01',
+        personality: 'Cálida, visionaria, inteligente y profundamente dedicada a proteger a su hijo y el legado de la humanidad.',
+        bio: 'Esposa de Gendo y madre de Shinji. Fue una brillante estudiante de bioingeniería y pieza esencial en el desarrollo de los Evangelion.',
+        history: 'En 2004 participó voluntariamente en el experimento de contacto de la Unidad-01.',
+        spoilerHistory: 'Fue absorbida por la Unidad-01, convirtiéndose en el alma dentro del EVA. Su deseo era permanecer eternamente en el espacio dentro del EVA-01 como prueba de que la humanidad existió.',
+        abilities: 'Creadora conceptual clave de la sincronización Evangelion.',
+        firstAppearance: 'Episodio 01 (mencionada) / Episodio 16 (aparición)',
+        continuityNotes: {
+          nge: 'Alma protectora de Shinji en la Unidad-01.',
+          eoe: 'Permite que la Unidad-01 trascienda como monumento eterno.',
+          rebuild: 'Conocida como Yui Ayanami; su destino culmina junto a Gendo en 3.0+1.0.'
+        },
+        relations: [
+          { target: 'shinji-ikari', type: 'Familiar', note: 'Hijo' },
+          { target: 'gendo-ikari', type: 'Familiar', note: 'Esposo' },
+          { target: 'rei-ayanami', type: 'Familiar', note: 'Base genética' }
+        ]
+      },
+      {
+        id: 'naoko-akagi',
+        code: 'GEH-SCI-00',
+        name: 'Naoko Akagi',
+        alias: 'Creadora de MAGI',
+        category: 'Familiares y relacionados',
+        affiliation: 'NERV',
+        isPilot: false,
+        isAngel: false,
+        species: 'Humano',
+        continuities: ['Serie Original (1995)'],
+        age: 'Desconocido / No confirmado oficialmente',
+        birthDate: 'Desconocido / No confirmado oficialmente',
+        sex: 'Femenino',
+        occupation: 'Científica informática principal',
+        evaUnit: 'Ninguna',
+        status: 'DECEASED',
+        palette: { primary: '#00ff66', secondary: '#7a7a8c', bg: '#0c1612' },
+        motif: 'magi',
+        personality: 'Genial, obsesiva e insegura emocionalmente.',
+        bio: 'Madre de Ritsuko y desarrolladora de las supercomputadoras MAGI, en las que imprimió tres facetas de su personalidad: científica, madre y mujer.',
+        history: 'Mantuvo una relación con Gendo tras la desaparición de Yui.',
+        spoilerHistory: 'En 2010, tras ser provocada por la joven Rei I, la estrangula en un ataque de ira y se suicida lanzándose sobre la pantalla principal de MAGI.',
+        abilities: 'Creadora de la tecnología de bio-ordenadores MAGI.',
+        firstAppearance: 'Episodio 21: "El nacimiento de NERV"',
+        continuityNotes: {
+          nge: 'Fundamental para entender el pasado de NERV y MAGI.',
+          eoe: 'Su personalidad en CASPER decide el destino final de Ritsuko.',
+          rebuild: 'Sin protagonismo directo en pantalla.'
+        },
+        relations: [
+          { target: 'ritsuko-akagi', type: 'Familiar', note: 'Hija' },
+          { target: 'gendo-ikari', type: 'Aliado', note: 'Expareja' }
+        ]
+      },
+      {
+        id: 'kyoko-soryu',
+        code: 'GEH-GER-02',
+        name: 'Kyoko Zeppelin Soryu',
+        alias: 'Madre de Asuka',
+        category: 'Familiares y relacionados',
+        affiliation: 'NERV',
+        isPilot: false,
+        isAngel: false,
+        species: 'Humano',
+        continuities: ['Serie Original (1995)', 'The End of Evangelion (1997)'],
+        age: 'Desconocido / No confirmado oficialmente',
+        birthDate: 'Desconocido / No confirmado oficialmente',
+        sex: 'Femenino',
+        occupation: 'Científica en Gehirn Alemania',
+        evaUnit: 'Evangelion Unidad-02 (Alma)',
+        status: 'DECEASED',
+        palette: { primary: '#e60012', secondary: '#ff6a00', bg: '#1d0d0f' },
+        motif: 'eva02',
+        personality: 'Brillante pero destrozada por el trauma del experimento de contacto.',
+        bio: 'Madre de Asuka y científica líder en el desarrollo de la Unidad-02 en Alemania.',
+        history: 'Tras un fallo en el experimento de contacto, parte de su alma quedó atrapada en el EVA-02.',
+        spoilerHistory: 'Enloqueció creyendo que una muñeca era su hija y se suicidó. Su alma materna protege a Asuka en The End of Evangelion.',
+        abilities: 'Investigación de sincronización neural.',
+        firstAppearance: 'Episodio 22 (mencionada/flashback)',
+        continuityNotes: {
+          nge: 'Origen del trauma de abandono de Asuka.',
+          eoe: 'Se revela a Asuka dentro de la Unidad-02.',
+          rebuild: 'No aplica a la continuidad de Shikinami.'
+        },
+        relations: [
+          { target: 'asuka-langley', type: 'Familiar', note: 'Hija' }
+        ]
+      },
+      {
+        id: 'kensuke-aida',
+        code: 'CIV-T3-01',
+        name: 'Kensuke Aida',
+        alias: 'Entusiasta militar',
+        category: 'Personajes secundarios',
+        affiliation: 'Civil',
+        isPilot: false,
+        isAngel: false,
+        species: 'Humano',
+        continuities: ['Serie Original (1995)', 'Rebuild of Evangelion (2007-2021)'],
+        age: '14 años',
+        birthDate: '12 de septiembre de 2001',
+        sex: 'Masculino',
+        occupation: 'Estudiante',
+        evaUnit: 'Ninguna',
+        status: 'ACTIVE',
+        palette: { primary: '#78909c', secondary: '#00ff66', bg: '#12171a' },
+        motif: 'civil',
+        personality: 'Entusiasta, amigable, observador y apasionado por el equipo militar.',
+        bio: 'Mejor amigo de Toji y uno de los primeros compañeros en aceptar a Shinji en la escuela de Tokyo-3.',
+        history: 'Sueña con convertirse en piloto de Evangelion, aunque nunca es seleccionado.',
+        spoilerHistory: 'En Rebuild 3.0+1.0 sobrevive y cuida de Asuka en la Villa 3.',
+        abilities: 'Gran conocimiento de táctica y equipo militar convencional.',
+        firstAppearance: 'Episodio 03: "El teléfono que nunca suena"',
+        continuityNotes: {
+          nge: 'Aporta calidez y normalidad escolar.',
+          eoe: 'No tiene escenas de acción.',
+          rebuild: 'Figura protectora y madura en 3.0+1.0.'
+        },
+        relations: [
+          { target: 'toji-suzuhara', type: 'Compañero', note: 'Mejor amigo' },
+          { target: 'shinji-ikari', type: 'Compañero', note: 'Amigo' }
+        ]
+      },
+      {
+        id: 'hikari-horaki',
+        code: 'CIV-T3-02',
+        name: 'Hikari Horaki',
+        alias: 'Delegada de clase',
+        category: 'Personajes secundarios',
+        affiliation: 'Civil',
+        isPilot: false,
+        isAngel: false,
+        species: 'Humano',
+        continuities: ['Serie Original (1995)', 'Rebuild of Evangelion (2007-2021)'],
+        age: '14 años',
+        birthDate: '18 de febrero de 2001',
+        sex: 'Femenino',
+        occupation: 'Estudiante / Delegada',
+        evaUnit: 'Ninguna',
+        status: 'ACTIVE',
+        palette: { primary: '#ff8a65', secondary: '#ffb000', bg: '#1d1410' },
+        motif: 'civil',
+        personality: 'Responsable, amable, paciente y comprensiva.',
+        bio: 'Delegada de la clase 2-A y única amiga cercana de Asuka Langley.',
+        history: 'Siente un tierno interés amoroso por Toji Suzuhara y cuida de sus hermanas.',
+        spoilerHistory: 'En Rebuild 3.0+1.0 es esposa de Toji y madre de una niña llamada Tsubame.',
+        abilities: 'Empatía y habilidades domésticas/organizativas.',
+        firstAppearance: 'Episodio 03: "El teléfono que nunca suena"',
+        continuityNotes: {
+          nge: 'Apoyo emocional para Asuka.',
+          eoe: 'Evacuada de Tokyo-3.',
+          rebuild: 'Sobrevive y forma una familia con Toji.'
+        },
+        relations: [
+          { target: 'asuka-langley', type: 'Aliado', note: 'Mejor amiga' },
+          { target: 'toji-suzuhara', type: 'Aliado', note: 'Interés romántico / Esposo (Rebuild)' }
+        ]
+      },
+      {
+        id: 'pen-pen',
+        code: 'NERV-PET-01',
+        name: 'Pen Pen',
+        alias: 'Pingüino de aguas termales',
+        category: 'Familiares y relacionados',
+        affiliation: 'Civil',
+        isPilot: false,
+        isAngel: false,
+        species: 'No humano (Pingüino modificado)',
+        continuities: ['Serie Original (1995)', 'The End of Evangelion (1997)', 'Rebuild of Evangelion (2007-2021)'],
+        age: 'Desconocido / No confirmado oficialmente',
+        birthDate: 'Desconocido / No confirmado oficialmente',
+        sex: 'Masculino',
+        occupation: 'Mascota de Misato',
+        evaUnit: 'Ninguna',
+        status: 'ACTIVE',
+        palette: { primary: '#ffd54f', secondary: '#ff6a00', bg: '#1a1810' },
+        motif: 'civil',
+        personality: 'Inteligente, relajado, curioso y amante de los baños calientes.',
+        bio: 'Un pingüino de aguas termales modificado genéticamente que vive en un refrigerador en el apartamento de Misato Katsuragi.',
+        history: 'Aporta momentos de humor y compañía a Shinji y Asuka.',
+        spoilerHistory: 'Evacuado con Hikari antes del Tercer Impacto en la serie original.',
+        abilities: 'Inteligencia superior a la de un pingüino normal y garras prensiles.',
+        firstAppearance: 'Episodio 02: "El techo desconocido"',
+        continuityNotes: {
+          nge: 'Mascota icónica de la franquicia.',
+          eoe: 'A salvo fuera de Tokyo-3.',
+          rebuild: 'Aparece en las películas de Rebuild.'
+        },
+        relations: [
+          { target: 'misato-katsuragi', type: 'Aliado', note: 'Dueña' },
+          { target: 'shinji-ikari', type: 'Compañero', note: 'Compañero de piso' }
+        ]
+      },
+      {
+        id: 'sakura-suzuhara',
+        code: 'WILLE-MED-01',
+        name: 'Sakura Suzuhara',
+        alias: 'Hermana menor de Toji',
+        category: 'Rebuild of Evangelion',
+        affiliation: 'WILLE',
+        isPilot: false,
+        isAngel: false,
+        species: 'Humano',
+        continuities: ['Serie Original (1995)', 'Rebuild of Evangelion (2007-2021)'],
+        age: 'Desconocido (niña en NGE / adulta joven en 3.0)',
+        birthDate: 'Desconocido / No confirmado oficialmente',
+        sex: 'Femenino',
+        occupation: 'Oficial médica de WILLE (Rebuild)',
+        evaUnit: 'Ninguna',
+        status: 'ACTIVE',
+        palette: { primary: '#ff8a80', secondary: '#00ff66', bg: '#1c1214' },
+        motif: 'civil',
+        personality: 'Compasiva, amable y muy consciente del peligro que representan los Evangelion.',
+        bio: 'En la serie original es solo mencionada y hospitalizada. En Rebuild se convierte en médica a bordo del AAA Wunder.',
+        history: 'Cuida de Shinji cuando despierta tras el salto temporal de 14 años en Evangelion 3.0.',
+        spoilerHistory: 'En 3.0+1.0 intenta detener a Shinji de volver a pilotar un EVA por miedo a otro Impacto.',
+        abilities: 'Medicina y soporte vital.',
+        firstAppearance: 'Evangelion: 1.0 You Are (Not) Alone (mención/hospital)',
+        continuityNotes: {
+          nge: 'No tiene diálogos en pantalla.',
+          eoe: 'Sin apariciones.',
+          rebuild: 'Personaje recurrente importante en 3.0 y 3.0+1.0.'
+        },
+        relations: [
+          { target: 'toji-suzuhara', type: 'Familiar', note: 'Hermano mayor' },
+          { target: 'misato-katsuragi', type: 'Aliado', note: 'Superior en WILLE' }
+        ]
+      },
+
+      // --- ÁNGELES ---
+      {
+        id: 'adam',
+        code: 'ANG-01',
+        name: 'Adam',
+        alias: '1° Ángel / Semilla de la Vida',
+        category: 'Ángeles',
+        affiliation: 'Ángel',
+        isPilot: false,
+        isAngel: true,
+        species: 'No humano (Ángel)',
+        continuities: ['Serie Original (1995)', 'The End of Evangelion (1997)', 'Rebuild of Evangelion (2007-2021)'],
+        age: 'Millones de años',
+        birthDate: 'Desconocido / No confirmado oficialmente',
+        sex: 'Desconocido / No confirmado oficialmente',
+        occupation: 'Progenitor de los Ángeles',
+        evaUnit: 'Ninguna',
+        status: 'CLASSIFIED',
+        palette: { primary: '#ff6a00', secondary: '#ffffff', bg: '#1d1208' },
+        motif: 'angel',
+        personality: 'Desconocido / No confirmado oficialmente.',
+        bio: 'El Primer Ángel y progenitor de todos los Ángeles del 3° al 17°. Fue descubierto en la Antártida antes del Segundo Impacto.',
+        history: 'El experimento de contacto en el año 2000 provocó su despertar parcial, generando el catastrófico Segundo Impacto.',
+        spoilerHistory: 'Su cuerpo fue reducido a un embrión (que Gendo se implanta en la mano) y su alma fue albergada en Kaworu Nagisa.',
+        abilities: 'Origen del Fruto de la Vida (Motor S2) y de los Campos A.T. más poderosos.',
+        firstAppearance: 'Episodio 08: "Asuka llega a Japón" (embrión)',
+        continuityNotes: {
+          nge: 'Base genética de las Unidades EVA.',
+          eoe: 'Su embrión es absorbido por Rei/Lilith.',
+          rebuild: 'Sustituido por los cuatro "Adams" en la continuidad de Rebuild.'
+        },
+        relations: [
+          { target: 'kaworu-nagisa', type: 'Piloto/Unidad', note: 'Alma albergada' },
+          { target: 'lilith', type: 'Enemigo', note: 'Otra Semilla de la Vida' }
+        ]
+      },
+      {
+        id: 'lilith',
+        code: 'ANG-02',
+        name: 'Lilith',
+        alias: '2° Ángel / Semilla del Conocimiento',
+        category: 'Ángeles',
+        affiliation: 'Ángel',
+        isPilot: false,
+        isAngel: true,
+        species: 'No humano (Ángel)',
+        continuities: ['Serie Original (1995)', 'The End of Evangelion (1997)', 'Rebuild of Evangelion (2007-2021)'],
+        age: 'Millones de años',
+        birthDate: 'Desconocido / No confirmado oficialmente',
+        sex: 'Femenino (referencial)',
+        occupation: 'Progenitora de la Humanidad (Lilin)',
+        evaUnit: 'Ninguna',
+        status: 'CLASSIFIED',
+        palette: { primary: '#f0f0f0', secondary: '#e60012', bg: '#16161a' },
+        motif: 'angel',
+        personality: 'Desconocido / No confirmado oficialmente.',
+        bio: 'Gigantesco ser blanco crucificado en el nivel más profundo de Terminal Dogma, atravesado por la Lanza de Longinus.',
+        history: 'Su sangre es el LCL y de ella nació toda la vida basada en el Fruto del Conocimiento, incluida la humanidad.',
+        spoilerHistory: 'Durante gran parte de la serie es confundida con Adam por Misato y Kaji. En The End of Evangelion se fusiona con Rei y ejecuta el Tercer Impacto.',
+        abilities: 'Generación de LCL y capacidad de revertir el Campo A.T. de todos los seres vivos.',
+        firstAppearance: 'Episodio 15: "Mentiras y silencio"',
+        continuityNotes: {
+          nge: 'Guardada en secreto en Terminal Dogma.',
+          eoe: 'Adopta forma gigante de Rei y colapsa al final.',
+          rebuild: 'Permanece en Terminal Dogma con una máscara distinta y sufre cambios drásticos en 3.0.'
+        },
+        relations: [
+          { target: 'rei-ayanami', type: 'Piloto/Unidad', note: 'Alma albergada' },
+          { target: 'adam', type: 'Enemigo', note: 'Contraparte primordial' }
+        ]
+      },
+      {
+        id: 'sachiel',
+        code: 'ANG-03',
+        name: 'Sachiel',
+        alias: '3° Ángel',
+        category: 'Ángeles',
+        affiliation: 'Ángel',
+        isPilot: false,
+        isAngel: true,
+        species: 'No humano (Ángel)',
+        continuities: ['Serie Original (1995)', 'Rebuild of Evangelion (2007-2021)'],
+        age: 'Desconocido',
+        birthDate: 'Desconocido',
+        sex: 'Desconocido',
+        occupation: 'Ángel atacante',
+        evaUnit: 'Ninguna',
+        status: 'TERMINATED',
+        palette: { primary: '#e60012', secondary: '#f0f0f0', bg: '#1a0c0e' },
+        motif: 'angel',
+        personality: 'Instintivo y agresivo.',
+        bio: 'El primer Ángel en atacar Tokyo-3 en el año 2015. Posee una figura humanoide, máscara blanca de hueso y lanzas retráctiles en los brazos.',
+        history: 'Resiste incluso una bomba N2 antes de regenerarse y avanzar hacia el GeoFront.',
+        spoilerHistory: 'Es destruido por la Unidad-01 en estado Berserk tras autodestruirse en un intento fallido por arrastrar al EVA.',
+        abilities: 'Campo A.T. resistente, regeneración rápida y lanzas de energía.',
+        firstAppearance: 'Episodio 01: "El ataque del Ángel"',
+        continuityNotes: {
+          nge: '3° Ángel.',
+          eoe: 'Sin apariciones.',
+          rebuild: 'Designado como el 4° Ángel.'
+        },
+        relations: [
+          { target: 'shinji-ikari', type: 'Enemigo', note: 'Primer combate EVA' }
+        ]
+      },
+      {
+        id: 'shamshel',
+        code: 'ANG-04',
+        name: 'Shamshel',
+        alias: '4° Ángel',
+        category: 'Ángeles',
+        affiliation: 'Ángel',
+        isPilot: false,
+        isAngel: true,
+        species: 'No humano (Ángel)',
+        continuities: ['Serie Original (1995)', 'Rebuild of Evangelion (2007-2021)'],
+        age: 'Desconocido',
+        birthDate: 'Desconocido',
+        sex: 'Desconocido',
+        occupation: 'Ángel atacante',
+        evaUnit: 'Ninguna',
+        status: 'TERMINATED',
+        palette: { primary: '#ff6a00', secondary: '#ec407a', bg: '#1c1114' },
+        motif: 'angel',
+        personality: 'Desconocido',
+        bio: 'Ángel de aspecto insectoide equipado con dos látigos de plasma de alto poder cortante.',
+        history: 'Ataca Tokyo-3 y destruye los cables de alimentación eléctrica de la Unidad-01.',
+        spoilerHistory: 'Derrotado por Shinji en los últimos segundos de batería interna del EVA-01, siendo su núcleo recuperado casi intacto.',
+        abilities: 'Látigos de energía de largo alcance y vuelo.',
+        firstAppearance: 'Episodio 03: "El teléfono que nunca suena"',
+        continuityNotes: {
+          nge: '4° Ángel.',
+          eoe: 'Sin apariciones.',
+          rebuild: 'Designado como el 5° Ángel.'
+        },
+        relations: [
+          { target: 'shinji-ikari', type: 'Enemigo', note: 'Combate en solitario' }
+        ]
+      },
+      {
+        id: 'ramiel',
+        code: 'ANG-05',
+        name: 'Ramiel',
+        alias: '5° Ángel',
+        category: 'Ángeles',
+        affiliation: 'Ángel',
+        isPilot: false,
+        isAngel: true,
+        species: 'No humano (Ángel)',
+        continuities: ['Serie Original (1995)', 'Rebuild of Evangelion (2007-2021)'],
+        age: 'Desconocido',
+        birthDate: 'Desconocido',
+        sex: 'Desconocido',
+        occupation: 'Ángel atacante',
+        evaUnit: 'Ninguna',
+        status: 'TERMINATED',
+        palette: { primary: '#29b6f6', secondary: '#f0f0f0', bg: '#0a1824' },
+        motif: 'ramiel',
+        personality: 'Desconocido',
+        bio: 'Famoso Ángel con forma de octaedro cristalino azul flotante. Dispara haces de partículas de precisión letal contra todo lo que se acerque.',
+        history: 'Obliga a NERV a ejecutar la Operación Yashima usando toda la energía eléctrica de Japón.',
+        spoilerHistory: 'Destruido por un disparo de rifle de positrones de la Unidad-01 mientras la Unidad-00 recibe su contraataque protegiéndola.',
+        abilities: 'Potente haz de partículas, blindaje de Campo A.T. y taladro perforador para el GeoFront.',
+        firstAppearance: 'Episodio 05: "Rei, más allá de su corazón"',
+        continuityNotes: {
+          nge: '5° Ángel.',
+          eoe: 'Sin apariciones.',
+          rebuild: 'Designado como el 6° Ángel con espectaculares transformaciones geométricas.'
+        },
+        relations: [
+          { target: 'shinji-ikari', type: 'Enemigo', note: 'Operación Yashima' },
+          { target: 'rei-ayanami', type: 'Enemigo', note: 'Escudo protector' }
+        ]
+      },
+      {
+        id: 'leliel',
+        code: 'ANG-12',
+        name: 'Leliel',
+        alias: '12° Ángel',
+        category: 'Ángeles',
+        affiliation: 'Ángel',
+        isPilot: false,
+        isAngel: true,
+        species: 'No humano (Ángel)',
+        continuities: ['Serie Original (1995)'],
+        age: 'Desconocido',
+        birthDate: 'Desconocido',
+        sex: 'Desconocido',
+        occupation: 'Ángel atacante',
+        evaUnit: 'Ninguna',
+        status: 'TERMINATED',
+        palette: { primary: '#f0f0f0', secondary: '#121216', bg: '#16161b' },
+        motif: 'angel',
+        personality: 'Enigmático y curioso.',
+        bio: 'La esfera blanca y negra flotante es en realidad su sombra bidimensional; su cuerpo real es un Mar de Dirac capaz de absorber materia.',
+        history: 'Atrapa a Shinji y a la Unidad-01 dentro de su dimensión oscura.',
+        spoilerHistory: 'Cuando el EVA-01 se queda sin energía, despierta en modo Berserk y se abre paso desgarrando el cuerpo de Leliel desde adentro.',
+        abilities: 'Creación de un Mar de Dirac dimensional e inversión de Campo A.T.',
+        firstAppearance: 'Episodio 16: "En la enfermedad y en la muerte"',
+        continuityNotes: {
+          nge: '12° Ángel.',
+          eoe: 'Sin apariciones.',
+          rebuild: 'No aparece en Rebuild.'
+        },
+        relations: [
+          { target: 'shinji-ikari', type: 'Enemigo', note: 'Episodio introspectivo clave' }
+        ]
+      },
+      {
+        id: 'zeruel',
+        code: 'ANG-14',
+        name: 'Zeruel',
+        alias: '14° Ángel / El Ángel del Poder',
+        category: 'Ángeles',
+        affiliation: 'Ángel',
+        isPilot: false,
+        isAngel: true,
+        species: 'No humano (Ángel)',
+        continuities: ['Serie Original (1995)', 'Rebuild of Evangelion (2007-2021)'],
+        age: 'Desconocido',
+        birthDate: 'Desconocido',
+        sex: 'Desconocido',
+        occupation: 'Ángel atacante',
+        evaUnit: 'Ninguna',
+        status: 'TERMINATED',
+        palette: { primary: '#e60012', secondary: '#ffb000', bg: '#210a0a' },
+        motif: 'angel',
+        personality: 'Implacable y brutal.',
+        bio: 'Uno de los Ángeles más fuertes de toda la franquicia. Derrota con facilidad a las Unidades 02 y 00 antes de irrumpir en el centro de comando de NERV.',
+        history: 'Destruye 18 capas de blindaje del GeoFront con un solo disparo.',
+        spoilerHistory: 'Es devorado por la Unidad-01 en estado Berserk, permitiendo que el EVA absorba su Motor S2 y obtenga energía ilimitada.',
+        abilities: 'Brazos de cinta extremadamente cortantes, rayos ópticos destructivos y blindaje superior.',
+        firstAppearance: 'Episodio 19: "La batalla de un hombre"',
+        continuityNotes: {
+          nge: '14° Ángel.',
+          eoe: 'Sin apariciones.',
+          rebuild: '10° Ángel en 2.0; absorbe a Rei y desencadena el Casi-Tercer Impacto.'
+        },
+        relations: [
+          { target: 'shinji-ikari', type: 'Enemigo', note: 'Obtención del Motor S2' },
+          { target: 'asuka-langley', type: 'Enemigo', note: 'Derrota a EVA-02' }
+        ]
+      },
+      {
+        id: 'arael',
+        code: 'ANG-15',
+        name: 'Arael',
+        alias: '15° Ángel',
+        category: 'Ángeles',
+        affiliation: 'Ángel',
+        isPilot: false,
+        isAngel: true,
+        species: 'No humano (Ángel)',
+        continuities: ['Serie Original (1995)'],
+        age: 'Desconocido',
+        birthDate: 'Desconocido',
+        sex: 'Desconocido',
+        occupation: 'Ángel atacante',
+        evaUnit: 'Ninguna',
+        status: 'TERMINATED',
+        palette: { primary: '#ffea00', secondary: '#ffffff', bg: '#1e1c0a' },
+        motif: 'angel',
+        personality: 'Curioso respecto a la mente humana.',
+        bio: 'Ángel luminoso con forma de ave que permanece en la órbita terrestre fuera del alcance de las armas convencionales.',
+        history: 'Somete a Asuka a un devastador ataque psicológico proyectando luz que reviven sus traumas infantiles.',
+        spoilerHistory: 'Es destruido por la Unidad-00 lanzando la Lanza de Longinus desde la superficie de la Tierra hacia la órbita.',
+        abilities: 'Ataque mental mediante haces luminosos y vuelo orbital.',
+        firstAppearance: 'Episodio 22: "Al menos, sé humano"',
+        continuityNotes: {
+          nge: '15° Ángel; desencadena la crisis final de Asuka.',
+          eoe: 'Sin apariciones.',
+          rebuild: 'No aparece en Rebuild.'
+        },
+        relations: [
+          { target: 'asuka-langley', type: 'Enemigo', note: 'Destruye su confianza' },
+          { target: 'rei-ayanami', type: 'Enemigo', note: 'Lanza de Longinus' }
+        ]
+      },
+      {
+        id: 'armisael',
+        code: 'ANG-16',
+        name: 'Armisael',
+        alias: '16° Ángel',
+        category: 'Ángeles',
+        affiliation: 'Ángel',
+        isPilot: false,
+        isAngel: true,
+        species: 'No humano (Ángel)',
+        continuities: ['Serie Original (1995)'],
+        age: 'Desconocido',
+        birthDate: 'Desconocido',
+        sex: 'Desconocido',
+        occupation: 'Ángel atacante',
+        evaUnit: 'Ninguna',
+        status: 'TERMINATED',
+        palette: { primary: '#80deea', secondary: '#ffffff', bg: '#0c1a1e' },
+        motif: 'angel',
+        personality: 'Solitario; busca comprender el dolor y la unión.',
+        bio: 'Ángel con forma de anillo helicoidal brillante que intenta fusionarse biológicamente con las Unidades EVA.',
+        history: 'Penetra el Campo A.T. de la Unidad-00 y se conecta mentalmente con Rei Ayanami.',
+        spoilerHistory: 'Rei autodestruye la Unidad-00 para evitar que Armisael alcance y fusione a Shinji, provocando la muerte de Rei II.',
+        abilities: 'Infección biológica/mental y penetración de Campos A.T.',
+        firstAppearance: 'Episodio 23: "Lágrimas"',
+        continuityNotes: {
+          nge: '16° Ángel.',
+          eoe: 'Sin apariciones.',
+          rebuild: 'No aparece en Rebuild.'
+        },
+        relations: [
+          { target: 'rei-ayanami', type: 'Enemigo', note: 'Sacrificio de Rei II' }
+        ]
+      }
+    ];
+
+    // =========================================================================
+    // 2. APP STATE & PERSISTENCE
+    // =========================================================================
+    const STATE = {
+      activeTab: 'inicio',
+      favorites: JSON.parse(localStorage.getItem('nerv_favorites') || '[]'),
+      compareIds: ['shinji-ikari', 'rei-ayanami', 'asuka-langley'],
+      filters: {
+        search: '',
+        category: 'TODAS',
+        affiliation: 'TODAS',
+        continuity: 'TODAS',
+        species: 'TODAS',
+        onlyPilots: false,
+        onlyAngels: false
+      },
+      relFilter: 'TODOS',
+      selectedRelNode: 'shinji-ikari',
+      spoilersVisible: false
+    };
+
+    const NAV_ITEMS = [
+      { id: 'inicio', label: 'INICIO' },
+      { id: 'directorio', label: 'DIRECTORIO' },
+      { id: 'categorias', label: 'CATEGORÍAS' },
+      { id: 'relaciones', label: 'RELACIONES' },
+      { id: 'comparador', label: 'COMPARADOR' },
+      { id: 'favoritos', label: 'FAVORITOS' },
+      { id: 'acerca', label: 'ACERCA' }
+    ];
+
+    // =========================================================================
+    // 3. BOOT SEQUENCE (SPLASH SCREEN)
+    // =========================================================================
+    function runBootSequence() {
+      const steps = [
+        { pct: 25, log: '> Verificando credenciales de nivel 5...', el: 'magi-melchior', ok: 'ONLINE' },
+        { pct: 60, log: '> Sincronizando matriz de datos BALTHASAR-02...', el: 'magi-balthasar', ok: 'ONLINE' },
+        { pct: 88, log: '> Validando integridad de registros CASPER-03...', el: 'magi-casper', ok: 'ONLINE' },
+        { pct: 100, log: '> SISTEMA MAGI COMPLETAMENTE OPERATIVO. LISTO PARA ACCESO.', el: null, ok: null }
+      ];
+      let i = 0;
+      const interval = setInterval(() => {
+        if (i >= steps.length) {
+          clearInterval(interval);
+          const ov = document.getElementById('magi-overall-status');
+          if (ov) {
+            ov.textContent = 'READY // OK';
+            ov.className = 'text-nerv-green';
+          }
+          return;
+        }
+        const s = steps[i];
+        document.getElementById('boot-progress').style.width = s.pct + '%';
+        document.getElementById('boot-log').textContent = s.log;
+        if (s.el) {
+          const box = document.getElementById(s.el);
+          box.classList.add('border-nerv-green/60');
+          const st = box.querySelector('.status');
+          st.textContent = s.ok;
+          st.className = 'status text-[10px] text-nerv-green mt-1 text-glow-green';
+        }
+        i++;
+      }, 420);
+    }
+
+    function enterDatabase() {
+      const splash = document.getElementById('splash-screen');
+      splash.style.opacity = '0';
+      setTimeout(() => {
+        splash.classList.add('hidden');
+        document.getElementById('app-shell').classList.remove('hidden');
+        renderNav();
+        updateHudCounts();
+        switchTab('inicio');
+      }, 450);
+    }
+
+    // =========================================================================
+    // 4. SVG PORTRAIT GENERATOR (100% Reliable Local Visuals)
+    // =========================================================================
+    function generatePortraitSVG(char, size = 'md') {
+      const p = char.palette || { primary: '#ff6a00', secondary: '#e60012', bg: '#15151a' };
+      const initials = char.name.split(' ').map(w => w[0]).slice(0, 2).join('');
+      let graphic = '';
+
+      if (char.motif === 'eva01' || char.motif === 'eva02' || char.motif === 'eva00' || char.motif === 'eva03' || char.motif === 'eva08') {
+        graphic = `
+          <polygon points="80,22 108,52 96,95 64,95 52,52" fill="${p.primary}" fill-opacity="0.35" stroke="${p.primary}" stroke-width="2"/>
+          <polygon points="80,14 86,38 74,38" fill="${p.secondary}"/>
+          <line x1="60" y1="62" x2="76" y2="66" stroke="${p.secondary}" stroke-width="3"/>
+          <line x1="100" y1="62" x2="84" y2="66" stroke="${p.secondary}" stroke-width="3"/>
+        `;
+      } else if (char.motif === 'ramiel') {
+        graphic = `
+          <polygon points="80,20 120,65 80,110 40,65" fill="${p.primary}" fill-opacity="0.4" stroke="${p.secondary}" stroke-width="2"/>
+          <line x1="80" y1="20" x2="80" y2="110" stroke="${p.secondary}" stroke-width="1" opacity="0.7"/>
+          <line x1="40" y1="65" x2="120" y2="65" stroke="${p.secondary}" stroke-width="1" opacity="0.7"/>
+        `;
+      } else if (char.motif === 'angel') {
+        graphic = `
+          <circle cx="80" cy="60" r="30" fill="${p.primary}" fill-opacity="0.2" stroke="${p.primary}" stroke-width="2"/>
+          <circle cx="80" cy="60" r="14" fill="${p.secondary}" fill-opacity="0.85"/>
+          <line x1="36" y1="60" x2="124" y2="60" stroke="${p.primary}" stroke-width="1" stroke-dasharray="4 3"/>
+        `;
+      } else if (char.motif === 'seele') {
+        graphic = `
+          <polygon points="80,24 116,96 44,96" fill="none" stroke="${p.primary}" stroke-width="2.5"/>
+          <circle cx="80" cy="68" r="10" fill="${p.primary}"/>
+          <circle cx="62" cy="54" r="3" fill="${p.secondary}"/>
+          <circle cx="98" cy="54" r="3" fill="${p.secondary}"/>
+        `;
+      } else {
+        graphic = `
+          <polygon points="80,24 114,44 114,84 80,104 46,84 46,44" fill="${p.primary}" fill-opacity="0.2" stroke="${p.primary}" stroke-width="2"/>
+          <circle cx="80" cy="64" r="18" fill="${p.bg}" stroke="${p.secondary}" stroke-width="1.5"/>
+        `;
+      }
+
+      const hClass = size === 'lg' ? 'h-48 sm:h-56' : 'h-36';
+      return `
+        <svg viewBox="0 0 160 120" class="w-full ${hClass} block" style="background:${p.bg}">
+          <defs>
+            <pattern id="grid-${char.id}" width="16" height="16" patternUnits="userSpaceOnUse">
+              <path d="M 16 0 L 0 0 0 16" fill="none" stroke="${p.primary}" stroke-opacity="0.12" stroke-width="0.7"/>
+            </pattern>
+          </defs>
+          <rect width="160" height="120" fill="url(#grid-${char.id})"/>
+          ${graphic}
+          <text x="80" y="70" text-anchor="middle" font-family="Orbitron, sans-serif" font-size="18" font-weight="900" fill="#ffffff" opacity="0.92">${initials}</text>
+          <rect x="6" y="6" width="58" height="14" fill="rgba(0,0,0,0.65)" stroke="${p.primary}" stroke-width="0.7"/>
+          <text x="10" y="16" font-family="Share Tech Mono, monospace" font-size="7.5" fill="${p.secondary}">${char.code}</text>
+          <line x1="0" y1="117" x2="160" y2="117" stroke="${p.primary}" stroke-width="3"/>
+        </svg>
+      `;
+    }
+
+    // =========================================================================
+    // 5. NAVIGATION & UTILITIES
+    // =========================================================================
+    function renderNav() {
+      const desk = document.getElementById('desktop-nav');
+      const mob = document.getElementById('mobile-nav-items');
+      const makeBtn = (item, isMobile) => {
+        const active = STATE.activeTab === item.id;
+        const favBadge = item.id === 'favoritos' && STATE.favorites.length > 0
+          ? `<span class="ml-1 px-1.5 py-0.2 bg-nerv-red text-white text-[10px]">${STATE.favorites.length}</span>`
+          : '';
+        if (isMobile) {
+          return `<button onclick="switchTab('${item.id}'); toggleMobileNav();" class="px-3 py-2 font-mono text-xs border ${active ? 'bg-nerv-orange text-black border-nerv-orange font-bold' : 'bg-black/40 text-nerv-white border-white/10'} clip-angle-sm cursor-pointer">${item.label}${favBadge}</button>`;
+        }
+        return `<button onclick="switchTab('${item.id}')" class="px-4 py-3 font-mono text-xs tracking-wider border-b-2 transition cursor-pointer ${active ? 'border-nerv-orange text-nerv-orange bg-nerv-orange/10 font-bold' : 'border-transparent text-nerv-metal hover:text-white hover:bg-white/5'}">${item.label}${favBadge}</button>`;
+      };
+      desk.innerHTML = NAV_ITEMS.map(i => makeBtn(i, false)).join('');
+      mob.innerHTML = NAV_ITEMS.map(i => makeBtn(i, true)).join('');
+    }
+
+    function toggleMobileNav() {
+      document.getElementById('mobile-nav').classList.toggle('hidden');
+    }
+
+    function switchTab(tabId) {
+      STATE.activeTab = tabId;
+      document.querySelectorAll('.tab-view').forEach(el => el.classList.add('hidden'));
+      const target = document.getElementById(`view-${tabId}`);
+      if (target) target.classList.remove('hidden');
+      renderNav();
+      if (tabId === 'inicio') renderInicio();
+      if (tabId === 'directorio') renderDirectorio();
+      if (tabId === 'categorias') renderCategorias();
+      if (tabId === 'relaciones') renderRelaciones();
+      if (tabId === 'comparador') renderComparador();
+      if (tabId === 'favoritos') renderFavoritos();
+      if (tabId === 'acerca') renderAcerca();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function updateHudCounts() {
+      document.getElementById('hud-total-records').textContent = CHARACTERS.length;
+      document.getElementById('hud-total-favs').textContent = STATE.favorites.length;
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.remove('hidden');
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => t.classList.add('hidden'), 2600);
+    }
+
+    function toggleFavorite(id, e) {
+      if (e) e.stopPropagation();
+      const idx = STATE.favorites.indexOf(id);
+      if (idx === -1) {
+        STATE.favorites.push(id);
+        showToast('> EXPEDIENTE AÑADIDO A FAVORITOS');
+      } else {
+        STATE.favorites.splice(idx, 1);
+        showToast('> EXPEDIENTE RETIRADO DE FAVORITOS');
+      }
+      localStorage.setItem('nerv_favorites', JSON.stringify(STATE.favorites));
+      updateHudCounts();
+      renderNav();
+      if (STATE.activeTab === 'favoritos') renderFavoritos();
+      if (STATE.activeTab === 'inicio') renderInicio();
+      if (STATE.activeTab === 'directorio') renderDirectorioCards();
+      const modalFavBtn = document.getElementById('modal-fav-btn');
+      if (modalFavBtn && modalFavBtn.dataset.id === id) {
+        const isFav = STATE.favorites.includes(id);
+        modalFavBtn.textContent = isFav ? '★ EN FAVORITOS' : '☆ AÑADIR A FAVORITOS';
+        modalFavBtn.className = `px-4 py-2 font-mono text-xs border transition cursor-pointer clip-angle-sm ${isFav ? 'bg-nerv-red text-white border-nerv-red' : 'border-nerv-orange text-nerv-orange hover:bg-nerv-orange hover:text-black'}`;
+      }
+    }
+
+    function addToComparator(id) {
+      if (STATE.compareIds.includes(id)) {
+        showToast('> EL PERSONAJE YA ESTÁ EN EL COMPARADOR');
+        return;
+      }
+      if (STATE.compareIds.length >= 3) STATE.compareIds.shift();
+      STATE.compareIds.push(id);
+      showToast('> AÑADIDO AL COMPARADOR TÁCTICO');
+      closeDossier();
+      switchTab('comparador');
+    }
+
+    function quickCategory(cat) {
+      STATE.filters.category = cat;
+      STATE.filters.search = '';
+      switchTab('directorio');
+    }
+
+    // =========================================================================
+    // 6. VIEW: INICIO (DASHBOARD)
+    // =========================================================================
+    function renderInicio() {
+      const total = CHARACTERS.length;
+      const pilots = CHARACTERS.filter(c => c.isPilot).length;
+      const angels = CHARACTERS.filter(c => c.isAngel).length;
+      const nervStaff = CHARACTERS.filter(c => c.category === 'Personal de NERV').length;
+      const favs = STATE.favorites.length;
+
+      const categories = [...new Set(CHARACTERS.map(c => c.category))];
+
+      document.getElementById('view-inicio').innerHTML = `
+        <div class="space-y-6">
+          <!-- Hero Banner -->
+          <div class="bg-nerv-panel border border-nerv-orange/50 p-5 sm:p-8 clip-angle relative overflow-hidden">
+            <div class="max-w-2xl relative z-10">
+              <div class="font-mono text-xs text-nerv-orange tracking-widest mb-2 flex items-center gap-2">
+                <span class="w-2 h-2 bg-nerv-orange animate-pulse"></span>
+                SYSTEM READY // TOKYO-3 COMMAND TERMINAL
+              </div>
+              <h2 class="font-display text-2xl sm:text-4xl font-black text-white leading-tight">
+                ENCICLOPEDIA DIGITAL <span class="text-nerv-red">NERV</span>
+              </h2>
+              <p class="text-nerv-metal sm:text-lg mt-2 leading-relaxed">
+                Base de datos interactiva clasificada con expedientes fieles al canon de <strong class="text-white">Neon Genesis Evangelion</strong>, diferenciando la serie original (1995), <strong class="text-white">The End of Evangelion</strong> y <strong class="text-white">Rebuild of Evangelion</strong>.
+              </p>
+
+              <!-- Quick Search -->
+              <form onsubmit="handleQuickSearch(event)" class="mt-5 flex flex-col sm:flex-row gap-2">
+                <input id="home-search-input" type="text" placeholder="Buscar por nombre, alias o código (ej. Shinji, Ramiel, NERV-PLT-01)..."
+                  class="flex-1 bg-black/70 border border-nerv-orange/50 px-4 py-3 font-mono text-sm text-white placeholder-nerv-metal focus:outline-none focus:border-nerv-green" />
+                <button type="submit" class="px-6 py-3 bg-nerv-orange hover:bg-nerv-red text-black hover:text-white font-display font-bold text-sm tracking-wider clip-angle-sm transition cursor-pointer">
+                  BUSCAR
+                </button>
+              </form>
+            </div>
+          </div>
+
+          <!-- Dynamic Stats Grid -->
+          <div class="grid grid-cols-2 md:grid-cols-5 gap-3 sm:gap-4">
+            ${statCard('TOTAL REGISTROS', total, 'text-white', 'border-white/20')}
+            ${statCard('PILOTOS EVA', pilots, 'text-nerv-orange', 'border-nerv-orange/40')}
+            ${statCard('ÁNGELES', angels, 'text-nerv-red', 'border-nerv-red/40')}
+            ${statCard('PERSONAL NERV', nervStaff, 'text-nerv-green', 'border-nerv-green/40')}
+            ${statCard('FAVORITOS', favs, 'text-nerv-amber', 'border-nerv-amber/40')}
+          </div>
+
+          <!-- Direct Category Shortcuts -->
+          <div>
+            <div class="flex items-center justify-between mb-3">
+              <h3 class="font-display text-sm sm:text-base tracking-widest text-nerv-orange">// ACCESO DIRECTO A CATEGORÍAS</h3>
+              <button onclick="switchTab('directorio')" class="font-mono text-xs text-nerv-metal hover:text-white cursor-pointer">VER TODO →</button>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+              ${categories.map(cat => {
+                const count = CHARACTERS.filter(c => c.category === cat).length;
+                return `
+                  <button onclick="quickCategory('${cat}')" class="nerv-card bg-nerv-card border border-white/10 p-4 text-left clip-angle-sm cursor-pointer">
+                    <div class="flex justify-between items-start">
+                      <span class="font-mono text-[10px] text-nerv-orange">SECTOR</span>
+                      <span class="px-2 py-0.5 bg-black/50 font-mono text-xs text-nerv-green">${count} REG</span>
+                    </div>
+                    <div class="font-display font-bold text-white text-sm mt-2">${cat}</div>
+                  </button>
+                `;
+              }).join('')}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function statCard(label, val, colorClass, borderClass) {
+      return `
+        <div class="bg-nerv-panel border ${borderClass} p-4 clip-angle-sm">
+          <div class="font-mono text-[10px] text-nerv-metal tracking-wider">${label}</div>
+          <div class="font-display text-2xl sm:text-3xl font-black ${colorClass} mt-1">${val}</div>
+        </div>
+      `;
+    }
+
+    function handleQuickSearch(e) {
+      e.preventDefault();
+      STATE.filters.search = document.getElementById('home-search-input').value.trim();
+      STATE.filters.category = 'TODAS';
+      switchTab('directorio');
+    }
+
+    // =========================================================================
+    // 7. VIEW: DIRECTORIO (Search + Dynamic Filters)
+    // =========================================================================
+    function renderDirectorio() {
+      const categories = ['TODAS', ...new Set(CHARACTERS.map(c => c.category))];
+      const affiliations = ['TODAS', ...new Set(CHARACTERS.map(c => c.affiliation))];
+      const continuities = ['TODAS', 'Serie Original (1995)', 'The End of Evangelion (1997)', 'Rebuild of Evangelion (2007-2021)'];
+
+      document.getElementById('view-directorio').innerHTML = `
+        <div class="space-y-5">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div>
+              <h2 class="font-display text-xl sm:text-2xl font-bold text-white">DIRECTORIO DE PERSONAJES</h2>
+              <p class="font-mono text-xs text-nerv-metal">Búsqueda inteligente y filtros tácticos en tiempo real</p>
+            </div>
+            <button onclick="resetFilters()" class="self-start sm:self-auto px-3 py-1.5 border border-nerv-orange/60 text-nerv-orange font-mono text-xs hover:bg-nerv-orange hover:text-black transition cursor-pointer">
+              LIMPIAR FILTROS
+            </button>
+          </div>
+
+          <!-- Filter Panel -->
+          <div class="bg-nerv-panel border border-white/10 p-4 clip-angle-sm space-y-3">
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3">
+              <input id="dir-search" type="text" value="${STATE.filters.search}" oninput="STATE.filters.search = this.value; renderDirectorioCards()"
+                placeholder="Buscar nombre, alias, código..."
+                class="bg-black/60 border border-nerv-orange/40 px-3 py-2 font-mono text-xs text-white placeholder-nerv-metal focus:outline-none focus:border-nerv-green" />
+
+              <select onchange="STATE.filters.category = this.value; renderDirectorioCards()"
+                class="bg-black/60 border border-white/15 px-3 py-2 font-mono text-xs text-white focus:outline-none focus:border-nerv-orange">
+                ${categories.map(c => `<option value="${c}" ${STATE.filters.category === c ? 'selected' : ''}>Categoría: ${c}</option>`).join('')}
+              </select>
+
+              <select onchange="STATE.filters.affiliation = this.value; renderDirectorioCards()"
+                class="bg-black/60 border border-white/15 px-3 py-2 font-mono text-xs text-white focus:outline-none focus:border-nerv-orange">
+                ${affiliations.map(a => `<option value="${a}" ${STATE.filters.affiliation === a ? 'selected' : ''}>Afiliación: ${a}</option>`).join('')}
+              </select>
+
+              <select onchange="STATE.filters.continuity = this.value; renderDirectorioCards()"
+                class="bg-black/60 border border-white/15 px-3 py-2 font-mono text-xs text-white focus:outline-none focus:border-nerv-orange">
+                ${continuities.map(c => `<option value="${c}" ${STATE.filters.continuity === c ? 'selected' : ''}>Continuidad: ${c}</option>`).join('')}
+              </select>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-3 pt-1 font-mono text-xs">
+              <label class="inline-flex items-center gap-2 cursor-pointer select-none">
+                <input type="checkbox" ${STATE.filters.onlyPilots ? 'checked' : ''} onchange="STATE.filters.onlyPilots = this.checked; renderDirectorioCards()" class="accent-nerv-orange"/>
+                <span>Solo Pilotos EVA</span>
+              </label>
+              <label class="inline-flex items-center gap-2 cursor-pointer select-none">
+                <input type="checkbox" ${STATE.filters.onlyAngels ? 'checked' : ''} onchange="STATE.filters.onlyAngels = this.checked; renderDirectorioCards()" class="accent-nerv-red"/>
+                <span>Solo Ángeles</span>
+              </label>
+              <select onchange="STATE.filters.species = this.value; renderDirectorioCards()"
+                class="bg-black/60 border border-white/15 px-2 py-1 font-mono text-xs text-white">
+                <option value="TODAS" ${STATE.filters.species === 'TODAS' ? 'selected' : ''}>Humano / No humano: Todos</option>
+                <option value="HUMANO" ${STATE.filters.species === 'HUMANO' ? 'selected' : ''}>Solo Humanos</option>
+                <option value="NO_HUMANO" ${STATE.filters.species === 'NO_HUMANO' ? 'selected' : ''}>Solo No Humanos</option>
+              </select>
+              <span id="dir-count" class="ml-auto text-nerv-green"></span>
+            </div>
+          </div>
+
+          <!-- Cards Grid -->
+          <div id="dir-cards-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4"></div>
+        </div>
+      `;
+      renderDirectorioCards();
+    }
+
+    function resetFilters() {
+      STATE.filters = {
+        search: '', category: 'TODAS', affiliation: 'TODAS', continuity: 'TODAS', species: 'TODAS', onlyPilots: false, onlyAngels: false
+      };
+      renderDirectorio();
+    }
+
+    function renderDirectorioCards() {
+      const f = STATE.filters;
+      const q = f.search.toLowerCase().trim();
+      const filtered = CHARACTERS.filter(c => {
+        if (q && !(c.name.toLowerCase().includes(q) || c.alias.toLowerCase().includes(q) || c.code.toLowerCase().includes(q))) return false;
+        if (f.category !== 'TODAS' && c.category !== f.category) return false;
+        if (f.affiliation !== 'TODAS' && c.affiliation !== f.affiliation) return false;
+        if (f.continuity !== 'TODAS' && !c.continuities.includes(f.continuity)) return false;
+        if (f.onlyPilots && !c.isPilot) return false;
+        if (f.onlyAngels && !c.isAngel) return false;
+        if (f.species === 'HUMANO' && !c.species.toLowerCase().startsWith('humano')) return false;
+        if (f.species === 'NO_HUMANO' && c.species.toLowerCase().startsWith('humano')) return false;
+        return true;
+      });
+
+      const countEl = document.getElementById('dir-count');
+      if (countEl) countEl.textContent = `${filtered.length} RESULTADO(S)`;
+
+      const grid = document.getElementById('dir-cards-grid');
+      if (!filtered.length) {
+        grid.innerHTML = `<div class="col-span-full text-center py-12 bg-nerv-panel border border-white/10 font-mono text-sm text-nerv-metal">NO SE ENCONTRARON REGISTROS CON LOS CRITERIOS ACTUALES.</div>`;
+        return;
+      }
+
+      grid.innerHTML = filtered.map(c => buildCharacterCard(c)).join('');
+    }
+
+    function buildCharacterCard(c) {
+      const isFav = STATE.favorites.includes(c.id);
+      return `
+        <article onclick="openDossier('${c.id}')" class="nerv-card bg-nerv-card border border-white/10 clip-angle-sm overflow-hidden flex flex-col cursor-pointer">
+          <div class="relative">
+            ${generatePortraitSVG(c, 'md')}
+            <button onclick="toggleFavorite('${c.id}', event)" title="Favorito"
+              class="absolute top-2 right-2 w-8 h-8 flex items-center justify-center bg-black/75 border ${isFav ? 'border-nerv-red text-nerv-red' : 'border-white/25 text-nerv-metal hover:text-white'} cursor-pointer">
+              ${isFav ? '★' : '☆'}
+            </button>
+          </div>
+          <div class="p-4 flex-1 flex flex-col">
+            <div class="flex items-center justify-between gap-2 font-mono text-[10px]">
+              <span class="text-nerv-orange truncate">${c.category.toUpperCase()}</span>
+              <span class="px-1.5 py-0.5 bg-black/50 text-nerv-metal">${c.affiliation}</span>
+            </div>
+            <h3 class="font-display font-bold text-white text-base mt-1.5 leading-snug">${c.name}</h3>
+            <div class="font-mono text-[11px] text-nerv-metal mb-2">${c.alias}</div>
+            <p class="text-sm text-white/75 line-clamp-2 mb-4 flex-1">${c.bio}</p>
+            <div class="pt-2 border-t border-white/10 flex items-center justify-between font-mono text-[11px]">
+              <span class="text-nerv-green">VER EXPEDIENTE</span>
+              <span class="text-nerv-orange">→</span>
+            </div>
+          </div>
+        </article>
+      `;
+    }
+
+    // =========================================================================
+    // 8. VIEW: CATEGORÍAS
+    // =========================================================================
+    function renderCategorias() {
+      const categories = [...new Set(CHARACTERS.map(c => c.category))];
+      document.getElementById('view-categorias').innerHTML = `
+        <div class="space-y-8">
+          <div>
+            <h2 class="font-display text-xl sm:text-2xl font-bold text-white">CATEGORÍAS CLASIFICADAS</h2>
+            <p class="font-mono text-xs text-nerv-metal">Agrupación oficial del catálogo de personajes</p>
+          </div>
+          ${categories.map(cat => {
+            const list = CHARACTERS.filter(c => c.category === cat);
+            return `
+              <div class="space-y-3">
+                <div class="flex items-center gap-3 border-b border-nerv-orange/40 pb-2">
+                  <span class="w-2.5 h-2.5 bg-nerv-orange"></span>
+                  <h3 class="font-display font-bold text-lg text-white">${cat}</h3>
+                  <span class="font-mono text-xs text-nerv-green ml-auto">${list.length} REGISTROS</span>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                  ${list.map(c => buildCharacterCard(c)).join('')}
+                </div>
+              </div>
+            `;
+          }).join('')}
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // 9. VIEW: RELACIONES (Interactive SVG Graph)
+    // =========================================================================
+    function renderRelaciones() {
+      const coreIds = [
+        'shinji-ikari', 'rei-ayanami', 'asuka-langley', 'kaworu-nagisa',
+        'gendo-ikari', 'misato-katsuragi', 'ritsuko-akagi', 'yui-ikari',
+        'ryoji-kaji', 'keel-lorenz', 'toji-suzuhara', 'mari-makinami'
+      ];
+      const nodes = coreIds.map((id, i) => {
+        const angle = (i / coreIds.length) * Math.PI * 2 - Math.PI / 2;
+        const rx = 260, ry = 185;
+        return {
+          char: CHARACTERS.find(c => c.id === id),
+          x: 340 + rx * Math.cos(angle),
+          y: 230 + ry * Math.sin(angle)
+        };
+      }).filter(n => n.char);
+
+      const nodeMap = Object.fromEntries(nodes.map(n => [n.char.id, n]));
+      const colors = {
+        'Familiar': '#ffb000',
+        'Aliado': '#00ff66',
+        'Enemigo': '#e60012',
+        'Compañero': '#4fc3f7',
+        'Piloto/Unidad': '#ff6a00'
+      };
+
+      const edges = [];
+      nodes.forEach(n => {
+        n.char.relations.forEach(r => {
+          if (nodeMap[r.target] && (STATE.relFilter === 'TODOS' || STATE.relFilter === r.type)) {
+            edges.push({ from: n, to: nodeMap[r.target], type: r.type, note: r.note });
+          }
+        });
+      });
+
+      const selected = CHARACTERS.find(c => c.id === STATE.selectedRelNode) || nodes[0].char;
+
+      document.getElementById('view-relaciones').innerHTML = `
+        <div class="space-y-4">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <h2 class="font-display text-xl sm:text-2xl font-bold text-white">MAPA DE RELACIONES</h2>
+              <p class="font-mono text-xs text-nerv-metal">Haz clic en cualquier nodo para inspeccionar sus conexiones</p>
+            </div>
+            <div class="flex flex-wrap gap-1.5 font-mono text-[11px]">
+              ${['TODOS', 'Familiar', 'Aliado', 'Enemigo', 'Compañero'].map(t => `
+                <button onclick="STATE.relFilter='${t}'; renderRelaciones()"
+                  class="px-2.5 py-1 border cursor-pointer ${STATE.relFilter === t ? 'bg-nerv-orange text-black border-nerv-orange font-bold' : 'border-white/20 text-white hover:border-nerv-orange'}">
+                  ${t}
+                </button>
+              `).join('')}
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+            <div class="lg:col-span-2 bg-nerv-panel border border-white/10 p-2 clip-angle-sm overflow-x-auto">
+              <svg viewBox="0 0 680 460" class="w-full min-w-[540px] h-auto block">
+                ${edges.map(e => {
+                  const isSel = e.from.char.id === selected.id || e.to.char.id === selected.id;
+                  return `<line x1="${e.from.x}" y1="${e.from.y}" x2="${e.to.x}" y2="${e.to.y}"
+                    stroke="${colors[e.type] || '#7a7a8c'}"
+                    stroke-width="${isSel ? 2.5 : 1}"
+                    stroke-opacity="${isSel ? 0.9 : 0.22}" />`;
+                }).join('')}
+                ${nodes.map(n => {
+                  const isSel = n.char.id === selected.id;
+                  return `
+                    <g onclick="STATE.selectedRelNode='${n.char.id}'; renderRelaciones()" class="cursor-pointer">
+                      <circle cx="${n.x}" cy="${n.y}" r="${isSel ? 24 : 18}" fill="${isSel ? '#ff6a00' : '#1a1a20'}" stroke="${isSel ? '#ffffff' : n.char.palette.primary}" stroke-width="${isSel ? 3 : 2}"/>
+                      <text x="${n.x}" y="${n.y + 4}" text-anchor="middle" font-family="Orbitron, sans-serif" font-size="9" font-weight="700" fill="${isSel ? '#000' : '#fff'}">
+                        ${n.char.name.split(' ').map(w => w[0]).slice(0,2).join('')}
+                      </text>
+                      <text x="${n.x}" y="${n.y + 34}" text-anchor="middle" font-family="Share Tech Mono, monospace" font-size="9.5" fill="${isSel ? '#ff6a00' : '#d0d0d8'}">
+                        ${n.char.name.split(' ')[0]}
+                      </text>
+                    </g>
+                  `;
+                }).join('')}
+              </svg>
+            </div>
+
+            <!-- Selected Node Panel -->
+            <div class="bg-nerv-panel border border-nerv-orange/40 p-4 clip-angle-sm flex flex-col gap-3">
+              <div class="font-mono text-[10px] text-nerv-orange">NODO SELECCIONADO // ${selected.code}</div>
+              <h3 class="font-display text-lg font-bold text-white">${selected.name}</h3>
+              <p class="text-xs text-nerv-metal">${selected.alias}</p>
+              <div class="space-y-2 mt-1 flex-1">
+                ${selected.relations.map(r => {
+                  const t = CHARACTERS.find(c => c.id === r.target);
+                  if (!t) return '';
+                  return `
+                    <button onclick="openDossier('${t.id}')" class="w-full text-left p-2 bg-black/50 border border-white/10 hover:border-nerv-orange flex justify-between items-center gap-2 cursor-pointer">
+                      <div>
+                        <div class="font-bold text-xs text-white">${t.name}</div>
+                        <div class="font-mono text-[10px] text-nerv-metal">${r.note}</div>
+                      </div>
+                      <span class="px-1.5 py-0.5 font-mono text-[10px]" style="color:${colors[r.type] || '#fff'}">${r.type}</span>
+                    </button>
+                  `;
+                }).join('')}
+              </div>
+              <button onclick="openDossier('${selected.id}')" class="w-full py-2 bg-nerv-orange hover:bg-nerv-red text-black hover:text-white font-display font-bold text-xs tracking-wider cursor-pointer transition">
+                ABRIR EXPEDIENTE
+              </button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // 10. VIEW: COMPARADOR
+    // =========================================================================
+    function renderComparador() {
+      const selected = STATE.compareIds.map(id => CHARACTERS.find(c => c.id === id)).filter(Boolean);
+      const rows = [
+        ['Código ID', c => c.code],
+        ['Categoría', c => c.category],
+        ['Afiliación', c => c.affiliation],
+        ['Edad', c => c.age],
+        ['Clasificación', c => c.species],
+        ['Unidad EVA', c => c.evaUnit],
+        ['Primera aparición', c => c.firstAppearance],
+        ['Estado', c => c.status],
+        ['Habilidades', c => c.abilities]
+      ];
+
+      document.getElementById('view-comparador').innerHTML = `
+        <div class="space-y-5">
+          <div>
+            <h2 class="font-display text-xl sm:text-2xl font-bold text-white">COMPARADOR TÁCTICO</h2>
+            <p class="font-mono text-xs text-nerv-metal">Selecciona hasta 3 personajes para analizar sus datos lado a lado</p>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 bg-nerv-panel p-4 border border-white/10 clip-angle-sm">
+            ${[0, 1, 2].map(idx => `
+              <div>
+                <label class="font-mono text-[10px] text-nerv-orange block mb-1">SLOT 0${idx + 1}</label>
+                <select onchange="setCompareSlot(${idx}, this.value)"
+                  class="w-full bg-black/70 border border-white/20 px-3 py-2 font-mono text-xs text-white focus:border-nerv-orange focus:outline-none">
+                  ${CHARACTERS.map(c => `<option value="${c.id}" ${STATE.compareIds[idx] === c.id ? 'selected' : ''}>${c.name} (${c.code})</option>`).join('')}
+                </select>
+              </div>
+            `).join('')}
+          </div>
+
+          <div class="overflow-x-auto bg-nerv-panel border border-white/10 clip-angle-sm">
+            <table class="w-full text-left border-collapse min-w-[600px]">
+              <thead>
+                <tr class="border-b border-nerv-orange/40 bg-black/60">
+                  <th class="p-3 font-mono text-xs text-nerv-orange w-40">ATRIBUTO</th>
+                  ${selected.map(c => `
+                    <th class="p-3 text-white">
+                      <div class="font-display font-bold text-sm">${c.name}</div>
+                      <button onclick="openDossier('${c.id}')" class="font-mono text-[10px] text-nerv-green hover:underline cursor-pointer">Ver ficha →</button>
+                    </th>
+                  `).join('')}
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-white/10 text-sm">
+                ${rows.map(([label, fn]) => `
+                  <tr>
+                    <td class="p-3 font-mono text-xs text-nerv-metal bg-black/25">${label}</td>
+                    ${selected.map(c => `<td class="p-3 text-white/90 align-top">${fn(c)}</td>`).join('')}
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      `;
+    }
+
+    function setCompareSlot(idx, id) {
+      STATE.compareIds[idx] = id;
+      renderComparador();
+    }
+
+    // =========================================================================
+    // 11. VIEW: FAVORITOS
+    // =========================================================================
+    function renderFavoritos() {
+      const favChars = CHARACTERS.filter(c => STATE.favorites.includes(c.id));
+      document.getElementById('view-favoritos').innerHTML = `
+        <div class="space-y-5">
+          <div class="flex items-center justify-between">
+            <div>
+              <h2 class="font-display text-xl sm:text-2xl font-bold text-white">EXPEDIENTES FAVORITOS</h2>
+              <p class="font-mono text-xs text-nerv-metal">Guardados localmente en tu navegador (localStorage)</p>
+            </div>
+            <span class="font-mono text-xs text-nerv-amber">${favChars.length} GUARDADOS</span>
+          </div>
+          ${favChars.length === 0
+            ? `<div class="p-10 text-center bg-nerv-panel border border-white/10 clip-angle-sm font-mono text-sm text-nerv-metal">
+                Aún no tienes personajes guardados. Haz clic en la estrella (☆) de cualquier tarjeta o expediente para añadirlo.
+               </div>`
+            : `<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                ${favChars.map(c => buildCharacterCard(c)).join('')}
+               </div>`
+          }
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // 12. VIEW: ACERCA
+    // =========================================================================
+    function renderAcerca() {
+      document.getElementById('view-acerca').innerHTML = `
+        <div class="max-w-3xl space-y-5">
+          <h2 class="font-display text-xl sm:text-2xl font-bold text-white">ACERCA DEL PROYECTO</h2>
+          <div class="bg-nerv-panel border border-nerv-orange/40 p-5 clip-angle-sm space-y-4 text-sm sm:text-base text-white/85 leading-relaxed">
+            <p>
+              <strong class="text-nerv-orange">MAGI ARCHIVE</strong> es una enciclopedia digital interactiva inspirada en los terminales informáticos clasificados de la organización <strong>NERV</strong> del universo de <em>Neon Genesis Evangelion</em>.
+            </p>
+            <div class="border-l-2 border-nerv-green pl-4 space-y-1 text-sm">
+              <div class="font-mono text-nerv-green text-xs">AUTONOMÍA Y SIN DEPENDENCIAS DE PAGO</div>
+              <p>Toda la aplicación funciona localmente en tu navegador, sin APIs de pago ni imágenes externas frágiles. Cada emblema y retrato es generado dinámicamente en formato SVG.</p>
+            </div>
+            <div class="border-l-2 border-nerv-red pl-4 space-y-1 text-sm">
+              <div class="font-mono text-nerv-red text-xs">FIDELIDAD A CONTINUIDADES Y SPOILERS</div>
+              <p>Las fichas diferencian explícitamente entre la <strong>Serie Original (1995)</strong>, <strong>The End of Evangelion (1997)</strong> y <strong>Rebuild of Evangelion (2007–2021)</strong>. Los eventos críticos se ocultan por defecto detrás de un botón de spoiler.</p>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // 13. CHARACTER DOSSIER MODAL
+    // =========================================================================
+    function openDossier(id) {
+      const c = CHARACTERS.find(x => x.id === id);
+      if (!c) return;
+      STATE.spoilersVisible = false;
+      const isFav = STATE.favorites.includes(c.id);
+
+      document.getElementById('modal-code').textContent = c.code;
+      document.getElementById('modal-status').textContent = c.status;
+      document.getElementById('modal-body').innerHTML = `
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+          <!-- Left column -->
+          <div class="space-y-3">
+            <div class="border border-nerv-orange/40 overflow-hidden clip-angle-sm">
+              ${generatePortraitSVG(c, 'lg')}
+            </div>
+            <div class="flex flex-col gap-2">
+              <button id="modal-fav-btn" data-id="${c.id}" onclick="toggleFavorite('${c.id}')"
+                class="px-4 py-2 font-mono text-xs border transition cursor-pointer clip-angle-sm ${isFav ? 'bg-nerv-red text-white border-nerv-red' : 'border-nerv-orange text-nerv-orange hover:bg-nerv-orange hover:text-black'}">
+                ${isFav ? '★ EN FAVORITOS' : '☆ AÑADIR A FAVORITOS'}
+              </button>
+              <button onclick="addToComparator('${c.id}')"
+                class="px-4 py-2 font-mono text-xs border border-nerv-green/70 text-nerv-green hover:bg-nerv-green hover:text-black transition cursor-pointer clip-angle-sm">
+                ⇄ AÑADIR AL COMPARADOR
+              </button>
+            </div>
+          </div>
+
+          <!-- Right column -->
+          <div class="md:col-span-2 space-y-4">
+            <div>
+              <div class="font-mono text-xs text-nerv-orange">${c.category.toUpperCase()} // ${c.affiliation}</div>
+              <h2 class="font-display text-2xl sm:text-3xl font-black text-white mt-0.5">${c.name}</h2>
+              <div class="font-mono text-sm text-nerv-metal">${c.alias}</div>
+            </div>
+
+            <div class="grid grid-cols-2 sm:grid-cols-3 gap-2 font-mono text-xs">
+              ${metaBox('EDAD', c.age)}
+              ${metaBox('NACIMIENTO', c.birthDate)}
+              ${metaBox('SEXO', c.sex)}
+              ${metaBox('ESPECIE', c.species)}
+              ${metaBox('OCUPACIÓN', c.occupation)}
+              ${metaBox('UNIDAD EVA', c.evaUnit)}
+            </div>
+
+            <div class="bg-black/40 border border-white/10 p-3 space-y-2 text-sm">
+              <div><span class="font-mono text-xs text-nerv-orange">PERSONALIDAD:</span> <span class="text-white/90">${c.personality}</span></div>
+              <div><span class="font-mono text-xs text-nerv-orange">DESCRIPCIÓN:</span> <span class="text-white/90">${c.bio}</span></div>
+              <div><span class="font-mono text-xs text-nerv-orange">HABILIDADES:</span> <span class="text-white/90">${c.abilities}</span></div>
+              <div><span class="font-mono text-xs text-nerv-orange">PRIMERA APARICIÓN:</span> <span class="text-white/90">${c.firstAppearance}</span></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Continuity Separation -->
+        <div class="space-y-2">
+          <h4 class="font-display text-sm tracking-wider text-nerv-orange">// CONTINUIDADES OFICIALES</h4>
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
+            <div class="bg-black/50 border border-white/10 p-3">
+              <div class="font-mono text-nerv-green mb-1">SERIE ORIGINAL (1995)</div>
+              <p class="text-white/80">${c.continuityNotes.nge}</p>
+            </div>
+            <div class="bg-black/50 border border-white/10 p-3">
+              <div class="font-mono text-nerv-red mb-1">THE END OF EVANGELION (1997)</div>
+              <p class="text-white/80">${c.continuityNotes.eoe}</p>
+            </div>
+            <div class="bg-black/50 border border-white/10 p-3">
+              <div class="font-mono text-nerv-orange mb-1">REBUILD (2007–2021)</div>
+              <p class="text-white/80">${c.continuityNotes.rebuild}</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Spoiler Section -->
+        <div class="border border-nerv-red/60 bg-nerv-red/10 p-4 clip-angle-sm">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span class="font-mono text-xs text-nerv-red font-bold">⚠ WARNING // EVENTOS CRÍTICOS (SPOILERS)</span>
+            <button id="spoiler-toggle-btn" onclick="toggleSpoilers()" class="px-3 py-1 bg-nerv-red text-white font-mono text-xs cursor-pointer">
+              MOSTRAR SPOILERS
+            </button>
+          </div>
+          <p id="spoiler-content" class="hidden text-sm text-white/90 mt-3 pt-3 border-t border-nerv-red/30 leading-relaxed">
+            ${c.spoilerHistory}
+          </p>
+        </div>
+
+        <!-- Relations -->
+        <div class="space-y-2">
+          <h4 class="font-display text-sm tracking-wider text-nerv-orange">// RELACIONES REGISTRADAS</h4>
+          <div class="flex flex-wrap gap-2">
+            ${c.relations.map(r => {
+              const t = CHARACTERS.find(x => x.id === r.target);
+              if (!t) return '';
+              return `
+                <button onclick="openDossier('${t.id}')" class="px-3 py-1.5 bg-black/60 border border-white/15 hover:border-nerv-orange font-mono text-xs text-white transition cursor-pointer">
+                  ${t.name} <span class="text-nerv-orange">[${r.type}]</span>
+                </button>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      `;
+
+      const modal = document.getElementById('dossier-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function metaBox(label, val) {
+      return `
+        <div class="bg-black/40 border border-white/10 p-2">
+          <div class="text-[9px] text-nerv-metal">${label}</div>
+          <div class="text-white text-[11px] mt-0.5 leading-snug">${val}</div>
+        </div>
+      `;
+    }
+
+    function toggleSpoilers() {
+      STATE.spoilersVisible = !STATE.spoilersVisible;
+      const content = document.getElementById('spoiler-content');
+      const btn = document.getElementById('spoiler-toggle-btn');
+      if (STATE.spoilersVisible) {
+        content.classList.remove('hidden');
+        btn.textContent = 'OCULTAR SPOILERS';
+      } else {
+        content.classList.add('hidden');
+        btn.textContent = 'MOSTRAR SPOILERS';
+      }
+    }
+
+    function closeDossier() {
+      const modal = document.getElementById('dossier-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    // Close modal on Escape key
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') closeDossier();
+    });
+
+    // Boot on load
+    window.addEventListener('load', runBootSequence);
+  </script>
+</body>
+</html>
